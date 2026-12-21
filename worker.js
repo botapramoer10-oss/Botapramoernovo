@@ -1,0 +1,420 @@
+// Servidor do site Bota pra Moer (Cloudflare Worker).
+// Banco de dados: D1 (binding "DB"). Arquivos de música e capas: KV (binding "MEDIA").
+// Senhas NUNCA ficam salvas em texto: guardamos só o "hash" (PBKDF2-SHA256).
+
+const ADMIN_USER = "equipebotapramoer";          // usuário do administrador
+const MAX_MEDIA = 24 * 1024 * 1024;               // limite do KV: 25 MB por arquivo
+const KINDS = new Set(["ut", "ue", "us", "fu", "fc", "pc", "pr"]);
+const DOC_KEYS = new Set(["hid", "feat", "am"]);
+const enc = new TextEncoder();
+
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const unhex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
+const rnd = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const now = () => Date.now();
+
+function json(o, status = 200, headers = {}) {
+  return new Response(JSON.stringify(o), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+}
+const fail = (m, s = 400) => json({ error: m }, s);
+
+async function sha256(s) {
+  return hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+}
+async function hashPw(pw, saltHex) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: 100000 },
+    key,
+    256
+  );
+  return hex(bits);
+}
+function same(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+/* ---------- banco: cria as tabelas sozinho na primeira vez ---------- */
+let ready = null;
+function init(env) {
+  if (ready) return ready;
+  const q = (s) => env.DB.prepare(s);
+  ready = env.DB.batch([
+    q(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}', is_admin INTEGER NOT NULL DEFAULT 0, salt TEXT NOT NULL, hash TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY, user_id TEXT NOT NULL, exp INTEGER NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS items(kind TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, owner TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(kind,id))`),
+    q(`CREATE TABLE IF NOT EXISTS docs(key TEXT PRIMARY KEY, data TEXT NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS plays(user_id TEXT PRIMARY KEY, c TEXT NOT NULL, updated_at INTEGER NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, ts INTEGER NOT NULL)`),
+    q(`CREATE INDEX IF NOT EXISTS attempts_k ON attempts(k, ts)`),
+  ])
+    .then(() => seedAdmin(env))
+    .catch((e) => {
+      ready = null;
+      throw e;
+    });
+  return ready;
+}
+
+// Cria (uma vez) a conta do administrador a partir das variáveis secretas
+// ADMIN_EMAIL e ADMIN_PASSWORD, definidas no painel da Cloudflare.
+async function seedAdmin(env) {
+  const email = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const pw = String(env.ADMIN_PASSWORD || "");
+  if (!email || pw.length < 6) return;
+  const ex = await env.DB.prepare("SELECT id, is_admin FROM users WHERE email = ?").bind(email).first();
+  if (ex) {
+    if (!ex.is_admin) await env.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = ?").bind(ex.id).run();
+    return;
+  }
+  const taken = await env.DB.prepare("SELECT 1 FROM users WHERE username = ?").bind(ADMIN_USER).first();
+  if (taken) return;
+  const salt = rnd(16);
+  await env.DB.prepare(
+    "INSERT INTO users(id,username,email,name,is_admin,salt,hash,created_at) VALUES(?,?,?,?,1,?,?,?)"
+  )
+    .bind(crypto.randomUUID(), ADMIN_USER, email, "Equipe Bota pra Moer", salt, await hashPw(pw, salt), now())
+    .run();
+}
+
+/* ---------- sessão (cookie) ---------- */
+function getCookie(req, name) {
+  const c = req.headers.get("cookie") || "";
+  for (const p of c.split(/;\s*/)) {
+    const i = p.indexOf("=");
+    if (i > 0 && p.slice(0, i) === name) return p.slice(i + 1);
+  }
+  return "";
+}
+async function currentUser(req, env) {
+  const tok = getCookie(req, "bpm");
+  if (!tok || tok.length < 32) return null;
+  const th = await sha256(tok);
+  const row = await env.DB.prepare(
+    "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.th = ? AND s.exp > ?"
+  )
+    .bind(th, now())
+    .first();
+  return row ? { ...row, th } : null;
+}
+async function startSession(env, userId) {
+  const tok = rnd(32);
+  await env.DB.prepare("INSERT INTO sessions(th,user_id,exp) VALUES(?,?,?)")
+    .bind(await sha256(tok), userId, now() + 30 * 86400000)
+    .run();
+  await env.DB.prepare("DELETE FROM sessions WHERE exp < ?").bind(now()).run();
+  return `bpm=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}`;
+}
+const pub = (u) => ({
+  id: u.id,
+  username: u.username,
+  name: u.name,
+  email: u.email,
+  photo: u.photo,
+  data: safeParse(u.data, {}),
+  is_admin: !!u.is_admin,
+});
+function safeParse(s, d) {
+  try {
+    return JSON.parse(s);
+  } catch (e) {
+    return d;
+  }
+}
+async function body(req) {
+  try {
+    return await req.json();
+  } catch (e) {
+    return {};
+  }
+}
+
+/* ---------- limite de tentativas ---------- */
+async function tooMany(env, k, max, windowMs) {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE k = ? AND ts > ?").bind(k, now() - windowMs).first();
+  return (r && r.n) >= max;
+}
+const noteAttempt = (env, k) => env.DB.prepare("INSERT INTO attempts(k,ts) VALUES(?,?)").bind(k, now()).run();
+
+/* ---------- rotas ---------- */
+async function route(req, env, url) {
+  const p = url.pathname.replace(/^\/api/, "") || "/";
+  const m = req.method;
+  const ip = req.headers.get("cf-connecting-ip") || "";
+
+  // proteção simples contra pedidos vindos de outros sites
+  if (m !== "GET" && m !== "HEAD" && req.headers.get("x-bpm") !== "1") return fail("Pedido inválido.", 403);
+
+  await init(env);
+
+  /* --- arquivos (músicas e capas) --- */
+  if (p.startsWith("/media/")) return media(req, env, p.slice(7), m);
+
+  /* --- conta --- */
+  if (p === "/me" && m === "GET") {
+    const u = await currentUser(req, env);
+    return json({ user: u ? pub(u) : null });
+  }
+
+  if (p === "/signup" && m === "POST") {
+    const b = await body(req);
+    const name = String(b.name || "").trim().slice(0, 60);
+    const username = String(b.username || "").trim().toLowerCase();
+    const email = String(b.email || "").trim().toLowerCase();
+    const pw = String(b.password || "");
+    if (!/^[a-z0-9_.]{3,20}$/.test(username)) return fail("Usuário: 3 a 20 caracteres, só letras minúsculas, números, _ ou .");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return fail("Digite um e-mail válido.");
+    if (pw.length < 6) return fail("A senha precisa ter pelo menos 6 caracteres.");
+    if (pw.length > 200) return fail("Senha muito longa.");
+    if (await tooMany(env, "s:" + ip, 10, 3600000)) return fail("Muitas tentativas. Espere alguns minutos e tente de novo.", 429);
+    const reservedEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
+    if (username === ADMIN_USER || (reservedEmail && email === reservedEmail)) {
+      await noteAttempt(env, "s:" + ip);
+      return fail(username === ADMIN_USER ? "Esse nome de usuário já existe. Escolha outro." : "Esse e-mail já tem conta. Entre com ele.", 409);
+    }
+    if (await env.DB.prepare("SELECT 1 FROM users WHERE username = ?").bind(username).first())
+      return fail("Esse nome de usuário já existe. Escolha outro.", 409);
+    if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first())
+      return fail("Esse e-mail já tem conta. Entre com ele.", 409);
+    const id = crypto.randomUUID();
+    const salt = rnd(16);
+    await env.DB.prepare("INSERT INTO users(id,username,email,name,salt,hash,created_at) VALUES(?,?,?,?,?,?,?)")
+      .bind(id, username, email, name || username, salt, await hashPw(pw, salt), now())
+      .run();
+    await noteAttempt(env, "s:" + ip);
+    const cookie = await startSession(env, id);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+    return json({ user: pub(u) }, 200, { "set-cookie": cookie });
+  }
+
+  if (p === "/login" && m === "POST") {
+    const b = await body(req);
+    const id = String(b.id || "").trim().toLowerCase().slice(0, 120);
+    const pw = String(b.password || "").slice(0, 200);
+    const key = "l:" + ip + ":" + id;
+    if (await tooMany(env, key, 8, 900000)) return fail("Muitas tentativas. Espere alguns minutos e tente de novo.", 429);
+    const u = await env.DB.prepare(`SELECT * FROM users WHERE ${id.includes("@") ? "email" : "username"} = ?`).bind(id).first();
+    const salt = u ? u.salt : "00000000000000000000000000000000";
+    const h = await hashPw(pw, salt);
+    if (!u || !same(h, u.hash)) {
+      await noteAttempt(env, key);
+      return fail("Usuário ou senha incorretos.", 401);
+    }
+    await env.DB.prepare("DELETE FROM attempts WHERE k = ?").bind(key).run();
+    const cookie = await startSession(env, u.id);
+    return json({ user: pub(u) }, 200, { "set-cookie": cookie });
+  }
+
+  if (p === "/logout" && m === "POST") {
+    const u = await currentUser(req, env);
+    if (u) await env.DB.prepare("DELETE FROM sessions WHERE th = ?").bind(u.th).run();
+    return json({ ok: true }, 200, { "set-cookie": "bpm=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" });
+  }
+
+  if (p === "/username-available" && m === "GET") {
+    const u = String(url.searchParams.get("u") || "").toLowerCase();
+    if (!/^[a-z0-9_.]{3,20}$/.test(u) || u === ADMIN_USER) return json({ ok: false });
+    const r = await env.DB.prepare("SELECT 1 FROM users WHERE username = ?").bind(u).first();
+    return json({ ok: !r });
+  }
+
+  if (p === "/authors" && m === "GET") {
+    const list = String(url.searchParams.get("u") || "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => /^[a-z0-9_.]{3,20}$/.test(x)).slice(0, 50);
+    if (!list.length) return json({ rows: [] });
+    const r = await env.DB.prepare(`SELECT username,name,photo FROM users WHERE username IN (${list.map(() => "?").join(",")})`).bind(...list).all();
+    return json({ rows: r.results || [] });
+  }
+
+  /* --- leitura pública do conteúdo compartilhado --- */
+  if (p === "/items" && m === "GET") {
+    const r = await env.DB.prepare("SELECT kind,id,updated_at FROM items ORDER BY created_at ASC, id ASC").all();
+    return json({ rows: r.results || [] });
+  }
+  if (p === "/items/get" && m === "POST") {
+    const b = await body(req);
+    const kind = String(b.kind || "");
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 50);
+    if (!KINDS.has(kind) || !ids.length) return json({ rows: [] });
+    const r = await env.DB.prepare(`SELECT kind,id,data,updated_at FROM items WHERE kind = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(kind, ...ids).all();
+    return json({ rows: (r.results || []).map((x) => ({ kind: x.kind, id: x.id, data: safeParse(x.data, null), updated_at: x.updated_at })) });
+  }
+  if (p === "/docs" && m === "GET") {
+    const r = await env.DB.prepare("SELECT key,data FROM docs").all();
+    const o = {};
+    (r.results || []).forEach((x) => (o[x.key] = safeParse(x.data, null)));
+    return json({ docs: o });
+  }
+  if (p === "/plays/totals" && m === "GET") {
+    const r = await env.DB.prepare("SELECT c FROM plays").all();
+    const t = {};
+    (r.results || []).forEach((x) => {
+      const c = safeParse(x.c, {});
+      for (const k in c) t[k] = (t[k] || 0) + (Number(c[k]) || 0);
+    });
+    return json({ totals: t });
+  }
+
+  /* --- daqui para baixo precisa estar logado --- */
+  const user = await currentUser(req, env);
+  if (!user) return fail("Faça login para continuar.", 401);
+  const admin = !!user.is_admin;
+
+  if (p === "/profile" && m === "POST") {
+    const b = await body(req);
+    const name = String(b.name || "").trim().slice(0, 60) || user.username;
+    const photo = String(b.photo || "");
+    const data = JSON.stringify(b.data && typeof b.data === "object" ? b.data : {});
+    if (photo.length > 600000) return fail("Foto muito grande.");
+    if (data.length > 900000) return fail("Dados do perfil muito grandes.");
+    await env.DB.prepare("UPDATE users SET name = ?, photo = ?, data = ? WHERE id = ?").bind(name, photo, data, user.id).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/password" && m === "POST") {
+    const b = await body(req);
+    const nw = String(b.new || "");
+    if (nw.length < 6) return fail("A senha nova precisa ter pelo menos 6 caracteres.");
+    if (nw.length > 200) return fail("Senha muito longa.");
+    if (!same(await hashPw(String(b.old || ""), user.salt), user.hash)) return fail("Senha atual incorreta.", 401);
+    const salt = rnd(16);
+    await env.DB.prepare("UPDATE users SET salt = ?, hash = ? WHERE id = ?").bind(salt, await hashPw(nw, salt), user.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND th != ?").bind(user.id, user.th).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/email" && m === "POST") {
+    const b = await body(req);
+    const email = String(b.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return fail("Digite um e-mail válido.");
+    if (!same(await hashPw(String(b.password || ""), user.salt), user.hash)) return fail("Senha atual incorreta.", 401);
+    const ex = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+    if (ex && ex.id !== user.id) return fail("Esse e-mail já tem conta.", 409);
+    await env.DB.prepare("UPDATE users SET email = ? WHERE id = ?").bind(email, user.id).run();
+    return json({ ok: true, email });
+  }
+
+  if (p === "/items/upsert" && m === "POST") {
+    const b = await body(req);
+    const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 50);
+    let saved = 0;
+    for (const r of rows) {
+      const kind = String(r.kind || ""), id = String(r.id || "");
+      if (!KINDS.has(kind) || !id || id.length > 200) continue;
+      const data = JSON.stringify(r.data === undefined ? null : r.data);
+      if (data.length > 900000) continue;
+      if (!admin && kind !== "us" && !(r.data && r.data.u === user.username)) continue;
+      const ex = await env.DB.prepare("SELECT owner FROM items WHERE kind = ? AND id = ?").bind(kind, id).first();
+      if (ex) {
+        if (!admin && ex.owner !== user.id) continue;
+        await env.DB.prepare("UPDATE items SET data = ?, updated_at = ? WHERE kind = ? AND id = ?").bind(data, now(), kind, id).run();
+      } else {
+        await env.DB.prepare("INSERT INTO items(kind,id,data,owner,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(kind, id, data, user.id, now(), now()).run();
+      }
+      saved++;
+    }
+    return json({ ok: true, saved });
+  }
+  if (p === "/items/delete" && m === "POST") {
+    const b = await body(req);
+    const kind = String(b.kind || ""), id = String(b.id || "");
+    const ex = await env.DB.prepare("SELECT owner FROM items WHERE kind = ? AND id = ?").bind(kind, id).first();
+    if (!ex) return json({ ok: true });
+    if (!admin && ex.owner !== user.id) return fail("Sem permissão.", 403);
+    await env.DB.prepare("DELETE FROM items WHERE kind = ? AND id = ?").bind(kind, id).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/docs" && m === "POST") {
+    if (!admin) return fail("Só o administrador pode fazer isso.", 403);
+    const b = await body(req);
+    const key = String(b.key || "");
+    if (!DOC_KEYS.has(key)) return fail("Chave inválida.");
+    const data = JSON.stringify(b.data === undefined ? null : b.data);
+    if (data.length > 900000) return fail("Dados muito grandes.");
+    if (b.onlyIfMissing) await env.DB.prepare("INSERT OR IGNORE INTO docs(key,data) VALUES(?,?)").bind(key, data).run();
+    else await env.DB.prepare("INSERT INTO docs(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data = excluded.data").bind(key, data).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/plays/mine" && m === "GET") {
+    const r = await env.DB.prepare("SELECT c FROM plays WHERE user_id = ?").bind(user.id).first();
+    return json({ c: r ? safeParse(r.c, {}) : {} });
+  }
+  if (p === "/plays" && m === "POST") {
+    const b = await body(req);
+    const c = JSON.stringify(b.c && typeof b.c === "object" ? b.c : {});
+    if (c.length > 200000) return fail("Dados muito grandes.");
+    await env.DB.prepare("INSERT INTO plays(user_id,c,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET c = excluded.c, updated_at = excluded.updated_at").bind(user.id, c, now()).run();
+    return json({ ok: true });
+  }
+
+  return fail("Não encontrado.", 404);
+}
+
+/* ---------- arquivos no KV ---------- */
+async function media(req, env, rawKey, m) {
+  const key = decodeURIComponent(rawKey);
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(key)) return fail("Nome de arquivo inválido.");
+  if (!env.MEDIA) return fail("Armazenamento de arquivos não configurado.", 500);
+  const k = "m:" + key;
+
+  if (m === "GET" || m === "HEAD") {
+    const r = await env.MEDIA.getWithMetadata(k, { type: "arrayBuffer" });
+    if (!r || !r.value) return new Response("Não encontrado", { status: 404 });
+    const h = {
+      "content-type": (r.metadata && r.metadata.type) || "application/octet-stream",
+      "cache-control": "public, max-age=31536000, immutable",
+      "content-length": String(r.value.byteLength),
+    };
+    return new Response(m === "HEAD" ? null : r.value, { headers: h });
+  }
+
+  const user = await currentUser(req, env);
+  if (!user) return fail("Faça login para continuar.", 401);
+
+  if (m === "PUT") {
+    const exists = await env.MEDIA.getWithMetadata(k, { type: "stream" });
+    if (exists && exists.value) {
+      try { await exists.value.cancel(); } catch (e) {}
+      return json({ ok: true, exists: true });
+    }
+    const len = Number(req.headers.get("content-length") || 0);
+    if (len > MAX_MEDIA) return fail("Arquivo maior que 24 MB.", 413);
+    const buf = await req.arrayBuffer();
+    if (buf.byteLength > MAX_MEDIA) return fail("Arquivo maior que 24 MB.", 413);
+    const type = (req.headers.get("content-type") || "application/octet-stream").slice(0, 100);
+    await env.MEDIA.put(k, buf, { metadata: { owner: user.id, type } });
+    return json({ ok: true });
+  }
+
+  if (m === "DELETE") {
+    const r = await env.MEDIA.getWithMetadata(k, { type: "stream" });
+    if (!r || !r.value) return json({ ok: true });
+    try { await r.value.cancel(); } catch (e) {}
+    if (!user.is_admin && !(r.metadata && r.metadata.owner === user.id)) return fail("Sem permissão.", 403);
+    await env.MEDIA.delete(k);
+    return json({ ok: true });
+  }
+  return fail("Método não permitido.", 405);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/api/")) {
+      try {
+        if (!env.DB) return fail("Banco de dados não configurado.", 500);
+        return await route(req, env, url);
+      } catch (e) {
+        return fail("Erro no servidor: " + ((e && e.message) || "desconhecido"), 500);
+      }
+    }
+    return env.ASSETS.fetch(req);
+  },
+};

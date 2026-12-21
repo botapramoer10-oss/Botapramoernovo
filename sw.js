@@ -1,5 +1,5 @@
-const V = "bpm-v2";
-const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const V = "bpm-v4";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-v2.png", "icon-512-v2.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -9,7 +9,8 @@ self.addEventListener("activate", e => {
 // Rede primeiro (sempre a versão nova do site); sem internet, usa a cópia guardada.
 self.addEventListener("fetch", e => {
   const r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  const u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })
       .catch(() => caches.match(r).then(m => m || caches.match("index.html")))
