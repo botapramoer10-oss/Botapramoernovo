@@ -1,0 +1,7 @@
+worker.js
+wrangler.jsonc
+.assetsignore
+LEIA-ME.md
+supabase
+config.js
+node_modules
