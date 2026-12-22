@@ -6,10 +6,10 @@
 <title>Equipe Bota pra Moer – Músicas, CDs e Playlists</title>
 <meta name="claude:search" content="Site de música no estilo do Sua Música, da Equipe Bota pra Moer. Tem cadastro com foto, login, menu da conta, modo escuro, destaques de sertanejo e estilos parecidos, ranking e playlists pessoais. Fundo amarelo e letras vermelhas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="icon-192-v4.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192-v5.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -670,8 +670,8 @@ html body .xh h2{display:flex;align-items:center;gap:4px;white-space:nowrap;font
       <label for="cdg">Estilo</label><select id="cdg"></select>
       <label for="cdc">Capa do CD (uma para todas)</label>
       <div class="ecv"><span id="cdprev" class="ecvp">♪</span><input id="cdc" type="file" accept="image/*" required></div>
-      <label for="cdfs">Músicas ou um ZIP com todas (até 100 músicas, 40 MB cada)</label>
-      <input id="cdfs" type="file" multiple accept=".zip,application/zip,application/x-zip-compressed,audio/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm">
+      <label for="cdfs">Músicas ou um ZIP/RAR com todas (até 100 músicas, 40 MB cada)</label>
+      <input id="cdfs" type="file" multiple accept=".zip,.rar,application/vnd.rar,application/x-rar-compressed,application/zip,application/x-zip-compressed,audio/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm">
       <ol id="cdlist" style="max-height:220px;overflow:auto;margin:8px 0;font-size:.9rem"></ol>
       <button class="xb" type="submit" id="cdb">Enviar CD</button>
       <p id="cdm" class="xm" role="status"></p>
@@ -691,7 +691,7 @@ html body .xh h2{display:flex;align-items:center;gap:4px;white-space:nowrap;font
       <label for="ea">Artista(s)</label><input id="ea" required maxlength="80" placeholder="Ex.: Zé Vaqueiro, Paula Fernandes">
       <label for="eg">Estilo</label><select id="eg"></select>
       <label for="efa">Arquivo de música ou videoclipe</label>
-      <input id="efa" type="file" accept="audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
+      <input id="efa" type="file" accept=".rar,application/vnd.rar,application/x-rar-compressed,audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
       <label for="eln">ou cole um link (MP3/MP4 direto ou YouTube)</label>
       <input id="eln" type="url" placeholder="https://..." inputmode="url">
       <label for="efl">Capa (opcional)</label>
@@ -706,7 +706,7 @@ html body .xh h2{display:flex;align-items:center;gap:4px;white-space:nowrap;font
       <div id="upNW" hidden><label for="upN">Nome do novo podcast</label><input id="upN" maxlength="40"></div>
       <label for="upT">Título do episódio</label><input id="upT" required maxlength="80">
       <label for="upF">Arquivo de áudio ou vídeo</label>
-      <input id="upF" type="file" accept="audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
+      <input id="upF" type="file" accept=".rar,application/vnd.rar,application/x-rar-compressed,audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
       <label for="upL">ou cole um link (YouTube, MP3 ou MP4 direto)</label>
       <input id="upL" type="url" placeholder="https://..." inputmode="url">
       <button class="xb" type="submit" id="upB">Enviar episódio</button>
@@ -801,7 +801,7 @@ html body .xh h2{display:flex;align-items:center;gap:4px;white-space:nowrap;font
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Adicionar à playlist"><div class="shb"><div class="hd"><h2>Adicionar à playlist</h2><button class="mini" data-a="shx">Fechar</button></div><div id="shl"></div></div></div>
 
 <audio id="au" preload="auto"></audio>
-<input type="file" id="amf" hidden accept="audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
+<input type="file" id="amf" hidden accept=".rar,application/vnd.rar,application/x-rar-compressed,audio/*,video/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm,.mp4,.m4v,.webm,.mov">
 <div id="toast" role="status"></div>
 
 <div id="panel" role="dialog" aria-modal="true" aria-label="Minha conta">
@@ -855,7 +855,7 @@ function capa(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=functi
  function mk(sz,q,ty){var c=document.createElement("canvas");c.width=c.height=sz;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,sz,sz);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,m,m,0,0,sz,sz);return c}
  var big=Math.min(m,1400),cb2=mk(big,.92),th=mk(Math.min(m,220),.8).toDataURL("image/jpeg",.8);
  cb2.toBlob(function(b){cb({b:b,t:th})},"image/jpeg",.92)};im.onerror=function(){URL.revokeObjectURL(u);cb(null)};im.src=u}
-function theme(){var u=me?U():null,d=u?u.dark===true:ld("bpm_dark",false);document.documentElement.dataset.theme=d?"dark":"light";document.querySelector('meta[name="theme-color"]').content=d?"#000000":"#ffffff";document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:1]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg2").textContent=tx;tb()}
+function theme(){var u=me?U():null,d=u?u.dark===true:ld("bpm_dark",false);document.documentElement.dataset.theme=d?"dark":"light";document.querySelector('meta[name="theme-color"]').content=d?"#000000":"#ffffff";document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:1]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg").title=tx;$("tg2").textContent=tx;tb()}
 function togg(){var d=document.documentElement.dataset.theme!="dark";if(me){U().dark=d;save()}sv("bpm_dark",d);$("kd").checked=d;theme()}
 function gerr(t){$("ge").textContent=t}
 function gtab(i){$("fs").hidden=i!=0;$("fl").hidden=i!=1;$("gtit").textContent=i?"Entrar na Equipe Bota pra Moer":"Criar conta na Equipe Bota pra Moer";$("gs").textContent=i?"Bem-vindo de volta":"Crie seu perfil";$("gf").innerHTML=i?'Não possui conta? <button class="lk" data-a="gtab" data-i="0">Criar conta</button>':'Já possui conta? <button class="lk" data-a="gtab" data-i="1">Entrar</button>';gerr("")}
@@ -1044,7 +1044,8 @@ function R(){rAdm();rEnv();rEnv2();rPod();rFeed();rHead();rFeat();rStatic();rPl(
 
 function entrar(u){me=u;sv("bpm_session",u);document.body.classList.remove("login");theme();R();window.scrollTo(0,0);if(isAdm())toast("Administrador: clique na logo para abrir o painel");setTimeout(function(){try{syncAfterLogin()}catch(e){}},0)}
 function sair(){sv("bpm_session","");try{api("/logout",{body:{}}).catch(function(){})}catch(e){}me=null;if((cv=="admin"&&!isAdm())||cv=="enviar")go("lancamentos",true);sel=null;play0();theme();closeP();R()}
-function tocar(i,q,op){if(!alive(i)){toast("Essa música não está mais disponível");return}podOn=false;var u=UU();Q=q?q.filter(alive):null;cur=i;pos=0;LST={i:i,s:0,done:false};u.rec=[i].concat((u.rec||[]).filter(function(x){return x!=i})).slice(0,15);if(me)save();$("player").classList.add("on");document.body.classList.add("has-pl");tb();$("pt").textContent=T[i][0];$("pa").textContent=T[i][1];$("pc").innerHTML=art(i);startPlay(trackMedia(i),op);rFeat();rRec();npUpd();if(op)npOpen()}
+function tocar(i,q,op){if(!alive(i)){toast("Essa música não está mais disponível");return}podOn=false;var u=UU();if(!q)q=cdDe(i);Q=q?q.filter(alive):null;cur=i;pos=0;LST={i:i,s:0,done:false};u.rec=[i].concat((u.rec||[]).filter(function(x){return x!=i})).slice(0,15);if(me)save();$("player").classList.add("on");document.body.classList.add("has-pl");tb();$("pt").textContent=T[i][0];$("pa").textContent=T[i][1];$("pc").innerHTML=art(i);startPlay(trackMedia(i),op);rFeat();rRec();npUpd();if(op)npOpen()}
+function cdDe(i){if(UCD[i])return UCD[i];for(var n=0;n<COV.length;n++){var a=COV[n][4],t=XR[a]||0;if(!COV[n].u&&t>1&&i>=a&&i<a+t){var o=[];for(var k=a;k<a+t;k++)o.push(k);return o}}return null}
 function play0(){podOn=false;play(false);mclear();cur=-1;$("np").classList.remove("open");$("player").classList.remove("on");document.body.classList.remove("has-pl");$("fill").style.width="0";$("pt").textContent="Escolha uma música";$("pa").textContent="Toque no botão de play"}
 var DUR=180,shuf=false,ti=0,tm=null,PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSEI='<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>';
 function fmt(x){x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+("0"+x%60).slice(-2)}
@@ -1322,7 +1323,26 @@ function cdName(n){var s=semExt(n.split("/").pop()).replace(/[_+]+/g," ").replac
 var CDL=[],cdZ=0,AUD=/\.(mp3|mp2|mp1|mpga|m4a|m4b|m4r|aac|wav|wave|ogg|oga|opus|flac|alac|wma|aif|aiff|aifc|amr|3ga|3gp|mid|midi|ape|wv|mka|weba|caf|au|snd|ac3|eac3|dts|ra|tta|mpc|dsf|dff|spx|gsm)$/i,MIME={mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",oga:"audio/ogg",opus:"audio/ogg",flac:"audio/flac"};
 function mimeDe(n){var e=n.split(".").pop().toLowerCase();return MIME[e]||"audio/"+e}
 function zipNome(b,utf){try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){}var m={128:"Ç",129:"ü",130:"é",131:"â",133:"à",135:"ç",136:"ê",144:"É",147:"ô",160:"á",161:"í",162:"ó",163:"ú",181:"Á",182:"Â",183:"À",198:"ã",199:"Ã",214:"Í",224:"Ó",226:"Ô",228:"õ",229:"Õ",233:"Ú"};return Array.from(b,function(c){return c<128?String.fromCharCode(c):m[c]||"_"}).join("")}
+var rarLib=null;
+function rarCarrega(){return rarLib||(rarLib=new Promise(function(ok,no){var s=document.createElement("script");s.src="/unrar.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})
+ .then(function(){return fetch("/unrar.wasm")}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){rarLib=null;throw e}))}
+function rarNome(n){if(n.indexOf("\ufffe")<0)return n;
+ var b=[];Array.from(n.replace(/\ufffe/g,"")).forEach(function(c){var k=c.charCodeAt(0);if(k>=0xe080&&k<=0xe0ff)b.push(k-0xe000);else b.push.apply(b,new TextEncoder().encode(c))});
+ return zipNome(new Uint8Array(b))}
+async function rarLer(z){
+ if(z.size>500*1024*1024)throw 0;
+ var wasm=await rarCarrega(),data=await z.arrayBuffer();
+ function abre(){return Unrar.createExtractorFromData({wasmBinary:wasm,data:data})}
+ var hs=Array.from((await abre()).getFileList().fileHeaders),out=[];
+ hs.forEach(function(h){var name=rarNome(h.name).split(/[\/\\]/).pop();
+  if(h.flags.directory||h.flags.encrypted||!AUD.test(name)||name.indexOf("._")===0||h.name.indexOf("__MACOSX")===0)return;
+  out.push({name:name,path:rarNome(h.name),size:h.unpSize,get:async function(){
+   var fs=Array.from((await abre()).extract({files:[h.name]}).files);
+   return new File([fs[0].extraction],name,{type:mimeDe(name)})}})});
+ return out}
 async function zipLer(z){
+ var ini=new Uint8Array(await z.slice(0,4).arrayBuffer());
+ if(String.fromCharCode.apply(null,ini)==="Rar!")return rarLer(z);
  var tail=new DataView(await z.slice(Math.max(0,z.size-66000)).arrayBuffer()),p=tail.byteLength-22;
  while(p>=0&&tail.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw 0;
  var n=tail.getUint16(p+10,true),len=tail.getUint32(p+12,true),off=tail.getUint32(p+16,true);if(off===0xffffffff||n===0xffff)throw 0;
@@ -1340,13 +1360,13 @@ function zipItem(z,path,name,met,cs,us,lo){return {name:name,path:path,size:us,g
 $("cdfs").addEventListener("change",async function(){
  var vez=++cdZ,sel=Array.prototype.slice.call(this.files),out=[],ruim=false;CDL=[];$("cdlist").innerHTML="";$("cdb").disabled=true;cdMsg(sel.length?"Lendo os arquivos…":"");
  for(var i=0;i<sel.length;i++){var f=sel[i];
-  if(/\.zip$/i.test(f.name)){try{out=out.concat(await zipLer(f))}catch(x){ruim=true}}
+  if(/\.(zip|rar)$/i.test(f.name)){try{out=out.concat(await zipLer(f))}catch(x){ruim=true}}
   else out.push({name:f.name,path:f.name,size:f.size,get:(function(a){return async function(){return a}})(f)})}
  if(vez!==cdZ)return;$("cdb").disabled=cdBusy;
  CDL=out.sort(function(a,b){return a.path.localeCompare(b.path,"pt-BR",{numeric:true})});
  $("cdlist").innerHTML=CDL.map(function(x){return "<li>"+esc(cdName(x.name))+"</li>"}).join("");
  var q=CDL.length;
- if(ruim)cdMsg("Não consegui abrir o ZIP. Crie o arquivo de novo e tente outra vez.",true);
+ if(ruim)cdMsg("Não consegui abrir o ZIP/RAR. Crie o arquivo de novo e tente outra vez.",true);
  else if(sel.length&&!q)cdMsg("Não achei músicas nesse arquivo.",true);
  else cdMsg(q>100?"São "+q+" músicas. O máximo é 100.":q?q+(q==1?" música escolhida.":" músicas escolhidas."):"",q>100)});
 $("cdc").addEventListener("change",function(){var f=this.files[0];CDCV=null;$("cdprev").innerHTML="♪";if(!f)return;capa(f,function(r){if(!r){toast("Não consegui ler essa imagem.",3500);return}CDCV=r;$("cdprev").innerHTML='<img src="'+r.t+'" alt="">'})});
@@ -1381,12 +1401,12 @@ var M5=[],M5MAX=10;
 function m5Msg(t,bad){var e=$("m5m");e.textContent=t;e.className="xm"+(bad?" bad":"")}
 function m5Add(){if(M5.length>=M5MAX)return;var c={cv:null,fs:[],lendo:false},el=document.createElement("fieldset");c.el=el;
  el.style.cssText="margin:12px 0;border:1px solid currentColor;border-radius:12px;padding:10px;min-width:0";
- el.innerHTML='<legend></legend><label>Nome do CD<input class="m5n" maxlength="80" style="width:100%"></label><label>Capa<input class="m5c" type="file" accept="image/*"></label><label>Músicas (ZIP ou arquivos)<input class="m5f" type="file" multiple accept=".zip,application/zip,audio/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm"></label><p class="xm m5s"></p>';
+ el.innerHTML='<legend></legend><label>Nome do CD<input class="m5n" maxlength="80" style="width:100%"></label><label>Capa<input class="m5c" type="file" accept="image/*"></label><label>Músicas (ZIP, RAR ou arquivos)<input class="m5f" type="file" multiple accept=".zip,.rar,application/vnd.rar,application/x-rar-compressed,application/zip,audio/*,.mp3,.mp2,.mp1,.mpga,.m4a,.m4b,.m4r,.aac,.wav,.wave,.ogg,.oga,.opus,.flac,.alac,.wma,.aif,.aiff,.aifc,.amr,.3ga,.3gp,.mid,.midi,.ape,.wv,.mka,.weba,.caf,.au,.snd,.ac3,.eac3,.dts,.ra,.tta,.mpc,.dsf,.dff,.spx,.gsm"></label><p class="xm m5s"></p>';
  var st=el.querySelector(".m5s");
  el.querySelector(".m5c").onchange=function(){var f=this.files[0];c.cv=null;if(!f)return;capa(f,function(r){if(!r){toast("Não consegui ler essa imagem.",3500);return}c.cv=r})};
  el.querySelector(".m5f").onchange=async function(){var sel=Array.prototype.slice.call(this.files),out=[],v=c.v=(c.v||0)+1;c.fs=[];c.lendo=true;st.textContent="Lendo…";
-  try{for(var i=0;i<sel.length;i++){var f=sel[i];if(/\.zip$/i.test(f.name))out=out.concat(await zipLer(f));else out.push({name:f.name,path:f.name,size:f.size,get:(function(a){return async function(){return a}})(f)})}}
-  catch(x){if(v===c.v){c.lendo=false;st.textContent="Não consegui abrir o ZIP."}return}
+  try{for(var i=0;i<sel.length;i++){var f=sel[i];if(/\.(zip|rar)$/i.test(f.name))out=out.concat(await zipLer(f));else out.push({name:f.name,path:f.name,size:f.size,get:(function(a){return async function(){return a}})(f)})}}
+  catch(x){if(v===c.v){c.lendo=false;st.textContent="Não consegui abrir o ZIP/RAR."}return}
   if(v!==c.v)return;c.lendo=false;c.fs=out.sort(function(a,b){return a.path.localeCompare(b.path,"pt-BR",{numeric:true})});st.textContent=out.length+(out.length==1?" música escolhida.":" músicas escolhidas.")};
  M5.push(c);$("m5l").appendChild(el);m5Num()}
 function m5Num(){M5.forEach(function(c,i){c.el.querySelector("legend").textContent="CD "+(i+1)});$("m5add").hidden=M5.length>=M5MAX}
@@ -1442,6 +1462,7 @@ function normLink(l){l=String(l).trim();var m;
 function badLink(l){var m=String(l).match(/(open\.spotify\.com|spotify\.link|soundcloud\.com|deezer\.com|music\.apple\.com|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|suamusica\.com\.br|youtube\.com\/playlist|youtube\.com\/channel|youtube\.com\/@)/i);return m?m[1]:""}
 async function readMedia(f,l){
  if(!f&&!l)return {err:"Escolha um arquivo de áudio/vídeo ou cole um link."};
+ if(f&&/\.rar$/i.test(f.name)){try{var dentro=await rarLer(f);if(dentro.length!==1)return {err:dentro.length?"Esse RAR tem várias músicas. Envie pela opção de CD.":"Não achei música nesse RAR."};if(dentro[0].size>40*1024*1024)return {err:"Música muito grande (máximo 40 MB)."};f=await dentro[0].get()}catch(x){return {err:"Não consegui abrir o RAR."}}}
  if(f){if(f.size>40*1024*1024)return {err:"Arquivo muito grande (máximo 40 MB). Para arquivos maiores, cole um link direto do arquivo ou de um vídeo do YouTube."};
   var u=URL.createObjectURL(f),r=await probe(u,"video");if(!r)r=await probe(u,"audio");URL.revokeObjectURL(u);
   if(!r&&(/^audio\//.test(f.type)||AUD.test(f.name))){r={d:0,v:false};if(!/^audio\//.test(f.type))f=new File([f],f.name,{type:mimeDe(f.name)})}
@@ -2228,7 +2249,7 @@ function menu(i){if(!T[i]||!alive(i)){toast("Essa música não está mais dispon
  open_(topo(art(i),T[i][0],T[i][1])+item("share",I.sh,"Compartilhar",d)+item("pl",I.add,"Adicionar à playlist",d)+item("ocultar",I.x,escondida(i)?"Voltar a tocar esta música":"Ocultar (não tocar para mim)",d)+item("fila",I.fila,"Adicionar à fila",d)+item("verfila",I.list,"Abrir a fila de reprodução")+item("artista",I.art,"Ir para o artista",d)+item("pref",I.no,(u.np||{})[pkey(i)]?"Voltar a usar nas minhas recomendações":"Excluir do meu perfil de preferências",d)+item("radio",I.radio,"Ir para a rádio da música",d)+item("cred",I.cred,"Ver créditos da música",d)+item("codigo",I.qr,"Mostrar código da música",d))}
 function playlists(i){if(!me){close_();openLogin(1);return}var u=U();open_('<h3>Adicionar à playlist</h3>'+(u.lists.length?u.lists.map(function(l){return item("plok",I.list,esc(l.name),' data-i="'+i+'" data-id="'+esc(l.id)+'"')}).join(""):'<p>Você ainda não tem playlists.</p>')+item("plnova",I.add,"Criar playlist na Biblioteca"))}
 function enfileirar(i){if(cur<0||podOn){tocar(i,[i]);toast("Tocando agora")}else{FILA.push(i);toast("Adicionada à fila")}close_()}
-function verFila(){var h='<h3>Fila de reprodução</h3>',prox=[];if(cur>=0&&!podOn){h+='<h4>Tocando agora</h4>'+topo(art(cur),T[cur][0],T[cur][1]);if(Q&&Q.length){var k=Q.indexOf(cur);prox=Q.slice(k+1).concat(Q.slice(0,Math.max(0,k))).filter(function(x){return alive(x)&&!escondida(x)}).slice(0,20)}}
+function verFila(){var h='<h3>Fila de reprodução</h3>',prox=[];if(cur>=0&&!podOn){h+='<h4>Tocando agora</h4>'+topo(art(cur),T[cur][0],T[cur][1]);if(Q&&Q.length){var k=Q.indexOf(cur);prox=Q.slice(k+1).concat(Q.slice(0,Math.max(0,k))).filter(function(x){return alive(x)&&!escondida(x)}).slice(0,100)}}
  if(FILA.length)h+='<h4>Na fila</h4>'+FILA.map(function(i,n){return '<div class="xsr">'+topo(art(i),T[i][0],T[i][1])+'<button data-x="tirar" data-n="'+n+'" aria-label="Tirar da fila">'+I.x+'</button></div>'}).join("");
  if(prox.length)h+='<h4>A seguir</h4>'+prox.map(function(i){return '<button class="xsr" data-x="tocar" data-i="'+i+'">'+topo(art(i),T[i][0],T[i][1])+'</button>'}).join("");
  open_(h+(FILA.length||prox.length?"":'<p>A fila está vazia. Use “Adicionar à fila” no menu de uma música.</p>'))}
@@ -2658,6 +2679,7 @@ html body #mw button.mb[data-a=menu],html body button.mb[data-a=menu]{width:40px
 html body button.mb #hav,html body button.mb #hav .av{display:block;width:40px!important;height:40px!important;border:0!important;box-shadow:none!important;border-radius:50%!important;overflow:hidden;object-fit:cover;padding:0!important;margin:0}
 /* botão de tema do mesmo tamanho */
 html body #tg{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;flex:none;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}
+html body #tg .tlb{display:none!important}
 body.v-busca #tg{display:none!important}
 </style>
 </body>
