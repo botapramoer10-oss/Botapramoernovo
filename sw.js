@@ -1,5 +1,5 @@
-const V = "bpm-v4";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-v2.png", "icon-512-v2.png"];
+const V = "bpm-v46";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-v3.png", "icon-512-v3.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
