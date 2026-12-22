@@ -567,6 +567,67 @@ async function media(req, env, rawKey, m) {
   return fail("Método não permitido.", 405);
 }
 
+/* ---------- prévia de link (título e capa) para WhatsApp, Facebook, X, Telegram ---------- */
+async function musicaPrev(req, env, origin, m) {
+  if (!/^t\d+$/.test(m || "")) return null;
+  const u = new URL(origin + "/api/items/get");
+  const r = await route(
+    new Request(u, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-bpm": "1", origin },
+      body: JSON.stringify({ kind: "ut", ids: [m.slice(1)] }),
+    }),
+    env,
+    u
+  );
+  if (!r.ok) return null;
+  const j = await r.json();
+  return (j.rows && j.rows[0] && j.rows[0].data) || null;
+}
+const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function paginaOuCapa(req, env, url) {
+  const m = url.searchParams.get("m");
+
+  // /capa?m=... entrega a capa como imagem
+  if (url.pathname === "/capa") {
+    const d = await musicaPrev(req, env, url.origin, m).catch(() => null);
+    const c = d && (d.ch ? "/api/media/" + d.ch : d.c);
+    if (!c) return new Response("Sem capa", { status: 404 });
+    const b64 = /^data:(image\/[\w+.-]+);base64,(.*)$/.exec(c);
+    if (b64)
+      return new Response(Uint8Array.from(atob(b64[2]), (x) => x.charCodeAt(0)), {
+        headers: { "content-type": b64[1], "cache-control": "public, max-age=3600" },
+      });
+    const img = await fetch(new URL(c, url.origin));
+    const h = new Headers(img.headers);
+    if (!/^image\//.test(h.get("content-type") || "")) h.set("content-type", "image/jpeg");
+    return new Response(img.body, { status: img.status, headers: h });
+  }
+
+  const res = await env.ASSETS.fetch(req);
+  if (!m || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  const d = await musicaPrev(req, env, url.origin, m).catch(() => null);
+  if (!d) return res;
+
+  const titulo = escH(d.t + " – " + d.a);
+  const img = escH(url.origin + "/capa?m=" + encodeURIComponent(m));
+  const tags = `
+<meta property="og:type" content="music.song">
+<meta property="og:site_name" content="Bota pra Moer">
+<meta property="og:title" content="${titulo}">
+<meta property="og:description" content="Ouça na Bota pra Moer">
+<meta property="og:url" content="${escH(url.href)}">
+<meta property="og:image" content="${img}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${img}">`;
+  const html = (await res.text()).replace('<meta charset="utf-8">', (x) => x + tags);
+  const h = new Headers(res.headers);
+  h.delete("content-length");
+  h.delete("etag");
+  return new Response(html, { status: res.status, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -578,6 +639,11 @@ export default {
         console.error(e);
         return fail("Erro no servidor. Tente de novo em instantes.", 500);
       }
+    }
+    try {
+      if (env.DB && (url.pathname === "/capa" || url.searchParams.has("m"))) return await paginaOuCapa(req, env, url);
+    } catch (e) {
+      console.error(e);
     }
     return env.ASSETS.fetch(req);
   },
