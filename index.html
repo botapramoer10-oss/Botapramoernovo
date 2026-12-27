@@ -1501,7 +1501,7 @@ $("alist").innerHTML=h||'<p class="xe">Nada por aqui.</p>';
 var r=$("arest"),n=nHid();r.hidden=!n||atab=="dc"||atab=="d"||atab=="v"||atab=="cm"||atab=="u"||atab=="a";r.textContent="Restaurar "+n+(n==1?" item excluído":" itens excluídos")}
 $("aq").addEventListener("input",rAdm);
 $("ef").addEventListener("submit",async function(e){e.preventDefault();if(!me){openLogin(1);return}var t=$("et").value.trim(),a=$("ea").value.trim(),fm=this;if(!t||!a)return emsg("Preencha o nome e o artista.",true);
-var bt=fm.querySelector(".xb");bt.disabled=true;emsg("Lendo o arquivo…");var r=await readMedia($("efa").files[0],$("eln").value.trim());bt.disabled=false;if(r.err)return emsg(r.err,true);
+var bt=fm.querySelector(".xb");bt.disabled=true;emsg("Lendo o arquivo…");var r=await readMedia($("efa").files[0],$("eln").value.trim(),true);bt.disabled=false;if(r.err)return emsg(r.err,true);
 var g=$("eg").value,chk="",chu=MEDAL;if(MEDALB){chk="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);var cok=await mput(chk,MEDALB);if(cok!==false&&cok!==undefined&&cok)chu=URL.createObjectURL(MEDALB);else chk=""}UT.push({t:t,a:a,g:g,c:MEDAL,ch:chk||undefined,u:me,adm:U().adm===true,bn:U().name,s:40,ts:Date.now(),md:r.md});T[iu(UT.length-1)]=([t,a,g,40,a.split(",")[0].trim(),(me==ADMIN||U().adm?"":"Comunidade"),chu]);ssv();fm.reset();MEDAL="";MEDALB=null;$("eprev").innerHTML="♪";emsg(r.saved===false?"Música enviada! Ela toca agora, mas este navegador não conseguiu guardar o arquivo: ele some ao recarregar.":"Música enviada! Já aparece no site e toca de verdade.");R();toast("Música enviada");});
 $("efl").onchange=function(){var f=this.files[0];if(!f)return;capa(f,function(r){if(!r){toast("Não consegui ler essa imagem.",3500);return}MEDAL=r.t;MEDALB=r.b;$("eprev").innerHTML='<img src="'+r.t+'" alt="">'})};
 
@@ -1567,12 +1567,12 @@ async function cdEnviar(nome,art,g,cv,fs,say){
  if(online){if(!await sbUp(id+"c",cv.b))return {erro:"Não consegui enviar a capa. Confira a internet e tente de novo."};capaUrl="/api/media/"+id+"c"}
  var ok=[],falhas=[],base=Date.now();
  for(var n=0;n<fs.length;n++){var f=fs[n];say("Enviando música "+(n+1)+" de "+fs.length+". Não feche esta tela.");
-  if(f.size>MAXUP){falhas.push(f.name);continue}
-  var key=id+"f"+n,salvo=false;
-  try{f=await f.get();if(!(/^audio\//.test(f.type)||AUD.test(f.name)))throw 0;if(!/^audio\//.test(f.type))f=new File([f],f.name,{type:mimeDe(f.name)});salvo=online?await sbUp(key,f):await _mp3(key,f)}catch(x){}
-  if(!salvo){falhas.push(f.name);continue}
-  ok.push({t:cdName(f.name),a:art,g:g,c:capaUrl,cd:id,cdn:nome,u:me,adm:U().adm===true,bn:U().name,s:40,ts:base+n,md:{kd:"a",key:key,n:f.name,z:f.size}})}
- if(!ok.length)return {erro:"Nenhuma música foi enviada. Confira os arquivos e a internet."};
+  if(f.size>(online?24*1048576:MAXUP)){falhas.push(f.name+" (maior que 24 MB)");continue}
+  var key=id+"f"+n,salvo=false,dp={h:""},rp=false;
+  try{f=await f.get();if(!(/^audio\//.test(f.type)||AUD.test(f.name)))throw 0;if(!/^audio\//.test(f.type))f=new File([f],f.name,{type:mimeDe(f.name)});dp=await jaTem(f,ok);if(dp.u){rp=true;throw 0}salvo=online?await sbUp(key,f):await _mp3(key,f)}catch(x){}
+  if(!salvo){falhas.push(f.name+(rp?" (já está no site)":""));continue}
+  ok.push({t:cdName(f.name),a:art,g:g,c:capaUrl,cd:id,cdn:nome,u:me,adm:U().adm===true,bn:U().name,s:40,ts:base+n,md:{kd:"a",key:key,n:f.name,z:f.size,h:dp.h||undefined}})}
+ if(!ok.length)return {erro:"Nenhuma música foi enviada: "+(falhas.every(function(x){return x.indexOf("já está no site")>0})?"todas já estão no site.":"confira os arquivos e a internet.")};
  ok.forEach(function(u){UT.push(u);T[iu(UT.length-1)]=[u.t,u.a,u.g,40,u.a.split(",")[0].trim(),(me==ADMIN||U().adm?"":"Comunidade"),u.c]});
  ssv();regCDs();R();return {n:ok.length,falhas:falhas}}
 $("cdf").addEventListener("submit",async function(e){e.preventDefault();if(cdBusy)return;if(!me){openLogin(1);return}
@@ -1650,15 +1650,21 @@ function normLink(l){l=String(l).trim();var m;
  if(/^https:\/\/(www\.)?dropbox\.com\//i.test(l)){l=l.replace(/^https:\/\/(www\.)?dropbox\.com/i,"https://dl.dropboxusercontent.com").replace(/([?&])dl=\d/,"$1raw=1");return l}
  return l}
 function badLink(l){var m=String(l).match(/(open\.spotify\.com|spotify\.link|soundcloud\.com|deezer\.com|music\.apple\.com|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|suamusica\.com\.br|youtube\.com\/playlist|youtube\.com\/channel|youtube\.com\/@)/i);return m?m[1]:""}
-async function readMedia(f,l){
+/* não deixa enviar de novo um arquivo que já está no site */
+async function jaTem(f,extra){var h="";try{h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await f.arrayBuffer()))).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}catch(e){}
+ var min=function(x){return String(x||"").toLowerCase().trim()};
+ var u=UT.concat(extra||[]).find(function(u){if(!u||u.d||!u.md)return false;if(h&&u.md.h)return u.md.h===h;/* envios antigos não têm a impressão do arquivo */return u.md.z===f.size&&(min(u.md.n)===min(f.name)||min(u.t)===min(cdName(f.name)))});
+ return {u:u,h:h}}
+async function readMedia(f,l,semRepetir){
  if(!f&&!l)return {err:"Escolha um arquivo de áudio/vídeo ou cole um link."};
  if(f&&/\.rar$/i.test(f.name)){try{var dentro=await rarLer(f);if(dentro.length!==1)return {err:dentro.length?"Esse RAR tem várias músicas. Envie pela opção de CD.":"Não achei música nesse RAR."};f=await dentro[0].get()}catch(x){return {err:"Não consegui abrir o RAR."}}}
  if(f){
   var u=URL.createObjectURL(f),r=await probe(u,"video");if(!r)r=await probe(u,"audio");URL.revokeObjectURL(u);
   if(!r&&(/^audio\//.test(f.type)||AUD.test(f.name))){r={d:0,v:false};if(!/^audio\//.test(f.type))f=new File([f],f.name,{type:mimeDe(f.name)})}
   if(!r)return {err:"Não consegui ler esse arquivo. Use MP3, M4A, WAV, OGG, MP4 ou WebM."};
+  var dp={h:""};if(semRepetir){dp=await jaTem(f);if(dp.u)return {err:"Essa música já está no site: "+dp.u.t+" – "+dp.u.a}}
   var key="k"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ok=await mput(key,f);
-  return {md:{kd:r.v?"v":"a",key:key,n:f.name,z:f.size},d:r.d,saved:ok}}
+  return {md:{kd:r.v?"v":"a",key:key,n:f.name,z:f.size,h:dp.h||undefined},d:r.d,saved:ok}}
  var y=ytIdOf(l);if(y)return {md:{kd:"y",id:y,l:l},d:0};
  if(!/^https?:\/\/\S+$/i.test(l))return {err:"Link inválido. Ele precisa começar com https://"};
  var bl=badLink(l);if(bl)return {err:"Links de "+bl.replace(/^open\./,"").replace(/\.(com|br).*$/,"")+" não tocam dentro do site (são páginas, não o arquivo). Use o link direto do arquivo (termina em .mp3, .m4a ou .mp4), um link de vídeo do YouTube ou envie o arquivo."};
@@ -2125,7 +2131,7 @@ function syncAfterLogin(){initBase();pull();pcRefresh()}
 var _sv3=sv;sv=function(k,v){_sv3(k,v);if(SY[k])qpush(k,v);if(k=="bpm_feed"&&sess()){users[me].fl=v;pushProfile();syncLikes()}};
 var _sair=sair;sair=function(){_sair();CP.my=null;CP.ml=false;CP.pend={}};
 async function sbUp(k,b){if(!sess())return false;
- if(b.size>MAXUP){toast("Arquivo maior que 40 MB: ficou só neste navegador.",6000);return false}
+ if(b.size>24*1048576){toast("Arquivo maior que 24 MB: ficou só neste navegador.",6000);return false}
  try{toast("Enviando o arquivo para o servidor…",60000);
   var r=await fetch("/api/media/"+encodeURIComponent(k),{method:"PUT",credentials:"same-origin",headers:{"x-bpm":"1","content-type":b.type||"audio/mpeg"},body:b});
   if(!r.ok){var d=null;try{d=await r.json()}catch(e){}throw new Error((d&&d.error)||("erro "+r.status))}
