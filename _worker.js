@@ -114,6 +114,8 @@ function init(env) {
     q(`CREATE TABLE IF NOT EXISTS plays(user_id TEXT PRIMARY KEY, c TEXT NOT NULL, updated_at INTEGER NOT NULL)`),
     q(`CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, ts INTEGER NOT NULL)`),
     q(`CREATE INDEX IF NOT EXISTS attempts_k ON attempts(k, ts)`),
+    q(`CREATE TABLE IF NOT EXISTS subs(endpoint TEXT PRIMARY KEY, due INTEGER NOT NULL DEFAULT 0)`),
+    q(`CREATE TABLE IF NOT EXISTS cfg(k TEXT PRIMARY KEY, v TEXT NOT NULL)`),
   ])
     .then(() => seedAdmin(env))
     .catch((e) => {
@@ -203,8 +205,57 @@ async function tooMany(env, k, max, windowMs) {
 }
 const noteAttempt = (env, k) => env.DB.prepare("INSERT INTO attempts(k,ts) VALUES(?,?)").bind(k, now()).run();
 
+/* ---------- avisos no celular (Web Push) ---------- */
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const EC = { name: "ECDSA", namedCurve: "P-256" };
+
+// as chaves são criadas sozinhas na primeira vez e ficam numa tabela que nenhuma rota expõe
+async function vapid(env) {
+  const ler = () => env.DB.prepare("SELECT v FROM cfg WHERE k = 'vapid'").first();
+  let r = await ler();
+  if (!r) {
+    const par = await crypto.subtle.generateKey(EC, true, ["sign", "verify"]);
+    const v = JSON.stringify({ pub: b64u(await crypto.subtle.exportKey("raw", par.publicKey)), jwk: await crypto.subtle.exportKey("jwk", par.privateKey) });
+    await env.DB.prepare("INSERT OR IGNORE INTO cfg(k,v) VALUES('vapid',?)").bind(v).run();
+    r = await ler();
+  }
+  return JSON.parse(r.v);
+}
+
+// envia um lote (o plano grátis da Cloudflare limita os envios por pedido); o resto sai nos próximos pedidos
+async function enviarPendentes(env, origin) {
+  const r = await env.DB.prepare("UPDATE subs SET due = 0 WHERE endpoint IN (SELECT endpoint FROM subs WHERE due = 1 LIMIT 40) RETURNING endpoint").all();
+  const lista = r.results || [];
+  if (!lista.length) return;
+  const k = await vapid(env);
+  const chave = await crypto.subtle.importKey("jwk", k.jwk, EC, false, ["sign"]);
+  const txt = (o) => b64u(enc.encode(JSON.stringify(o)));
+  await Promise.all(lista.map(async ({ endpoint }) => {
+    try {
+      const dados = txt({ typ: "JWT", alg: "ES256" }) + "." + txt({ aud: new URL(endpoint).origin, exp: Math.floor(now() / 1000) + 43200, sub: origin });
+      const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chave, enc.encode(dados));
+      const res = await fetch(endpoint, { method: "POST", headers: { authorization: `vapid t=${dados}.${b64u(sig)}, k=${k.pub}`, ttl: "86400", urgency: "high", "content-length": "0" } });
+      if (res.status === 404 || res.status === 410) await env.DB.prepare("DELETE FROM subs WHERE endpoint = ?").bind(endpoint).run();
+      else if (!res.ok) console.error("push", res.status, await res.text());
+    } catch (e) {
+      console.error("push", e);
+    }
+  }));
+}
+
+// marca todos os aparelhos para receber, no máximo uma vez a cada 2 minutos (um CD = um aviso)
+async function anunciar(env, d) {
+  const v = JSON.stringify({ t: String(d.cdn || d.t).slice(0, 120), a: String(d.a).slice(0, 120), ts: now() });
+  const ant = await env.DB.prepare("SELECT v FROM cfg WHERE k = 'ultimo'").first();
+  const recente = ant && now() - (safeParse(ant.v, {}).ts || 0) < 120000;
+  if (recente) return;
+  await env.DB.prepare("INSERT INTO cfg(k,v) VALUES('ultimo',?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(v).run();
+  await env.DB.prepare("UPDATE subs SET due = 1").run();
+}
+
 /* ---------- rotas ---------- */
-async function route(req, env, url) {
+async function route(req, env, url, ctx) {
   const p = url.pathname.replace(/^\/api/, "") || "/";
   const m = req.method;
   const ip = req.headers.get("cf-connecting-ip") || "";
@@ -213,6 +264,22 @@ async function route(req, env, url) {
   if (m !== "GET" && m !== "HEAD" && req.headers.get("x-bpm") !== "1") return fail("Pedido inválido.", 403);
 
   await init(env);
+
+  if (ctx && m === "GET" && (p === "/items" || p === "/push/latest")) ctx.waitUntil(enviarPendentes(env, url.origin).catch(console.error));
+
+  if (p === "/push/key" && m === "GET") return json({ key: (await vapid(env)).pub });
+  if (p === "/push/latest" && m === "GET") {
+    const r = await env.DB.prepare("SELECT v FROM cfg WHERE k = 'ultimo'").first();
+    return json(r ? safeParse(r.v, {}) : {});
+  }
+  if (p === "/push/subscribe" && m === "POST") {
+    const e = String((await body(req)).endpoint || "");
+    let u = null;
+    try { u = new URL(e); } catch (x) {}
+    if (!u || u.protocol !== "https:" || !PUSH_HOSTS.test(u.hostname) || e.length > 1000) return fail("Aparelho inválido.");
+    await env.DB.prepare("INSERT OR IGNORE INTO subs(endpoint,due) VALUES(?,0)").bind(e).run();
+    return json({ ok: true });
+  }
 
   /* --- arquivos (músicas e capas) --- */
   if (p.startsWith("/media/")) return media(req, env, p.slice(7), m);
@@ -448,7 +515,7 @@ async function route(req, env, url) {
   if (p === "/items/upsert" && m === "POST") {
     const b = await body(req);
     const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 50);
-    let saved = 0;
+    let saved = 0, novo = null;
     for (const r of rows) {
       const kind = String(r.kind || ""), id = String(r.id || "");
       if (!KINDS.has(kind) || !id || id.length > 200 || !validItem(kind, r.data)) continue;
@@ -466,8 +533,13 @@ async function route(req, env, url) {
         await env.DB.prepare("UPDATE items SET data = ?, updated_at = ? WHERE kind = ? AND id = ?").bind(data, now(), kind, id).run();
       } else {
         await env.DB.prepare("INSERT INTO items(kind,id,data,owner,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(kind, id, data, user.id, now(), now()).run();
+        if (admin && kind === "ut" && !r.data.d) novo = r.data;
       }
       saved++;
+    }
+    if (novo) {
+      await anunciar(env, novo);
+      if (ctx) ctx.waitUntil(enviarPendentes(env, url.origin).catch(console.error));
     }
     return json({ ok: true, saved });
   }
@@ -629,12 +701,12 @@ async function paginaOuCapa(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) {
       try {
         if (!env.DB) return fail("Banco de dados não configurado.", 500);
-        return await route(req, env, url);
+        return await route(req, env, url, ctx);
       } catch (e) {
         console.error(e);
         return fail("Erro no servidor. Tente de novo em instantes.", 500);
