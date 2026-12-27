@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
-<head><script>try{if(localStorage.getItem("bpm_claro1")){localStorage.setItem("bpm_tema","true");localStorage.removeItem("bpm_claro1")}}catch(e){}</script>
+<head><script>try{if(!localStorage.getItem("bpm_oficial1")){localStorage.setItem("bpm_tema","false");var t=JSON.parse(localStorage.getItem("bpm_tm")||"{}");t.sys=0;t.cor="";t.uf=false;localStorage.setItem("bpm_tm",JSON.stringify(t));localStorage.setItem("bpm_oficial1","1")}}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'self'">
 <meta charset="utf-8">
 <title>Equipe Bota pra Moer – Músicas, CDs e Playlists</title>
@@ -890,7 +890,7 @@ var TM=(function(){
  if(st.uf===null)st.uf=!!st.foto;
  function salva(){try{localStorage.setItem("bpm_tm",JSON.stringify(st));return true}catch(e){return false}}
  function mix(a,b,p){var f=function(h,i){return parseInt(h.substr(1+i*2,2),16)};return "#"+[0,1,2].map(function(i){return ("0"+Math.round(f(a,i)*p+f(b,i)*(1-p)).toString(16)).slice(-2)}).join("")}
- function escuro(){try{if(st.sys)return matchMedia("(prefers-color-scheme: dark)").matches;var v=localStorage.getItem("bpm_tema");return v===null?true:JSON.parse(v)}catch(e){return true}}
+ function escuro(){try{if(st.sys)return matchMedia("(prefers-color-scheme: dark)").matches;var v=localStorage.getItem("bpm_tema");return v===null?false:JSON.parse(v)}catch(e){return false}}
  var K=["--bg","--card","--tx","--tx2","--h1","--btn","--acc","--bar"];
  function ap(){var dk=escuro(),foto=st.uf&&st.foto,c=foto?st.fc:st.cor;
   K.forEach(function(k){R.style.removeProperty(k)});
@@ -995,7 +995,7 @@ function capa(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=functi
  function mk(sz,q,ty){var c=document.createElement("canvas");c.width=c.height=sz;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,sz,sz);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,m,m,0,0,sz,sz);return c}
  var big=Math.min(m,1400),cb2=mk(big,.92),th=mk(Math.min(m,220),.8).toDataURL("image/jpeg",.8);
  cb2.toBlob(function(b){cb({b:b,t:th})},"image/jpeg",.92)};im.onerror=function(){URL.revokeObjectURL(u);cb(null)};im.src=u}
-function theme(){var u=me?U():null,d=TM.sys()?matchMedia("(prefers-color-scheme: dark)").matches:ld("bpm_tema",true);document.documentElement.dataset.theme=d?"dark":"light";TM.ap();document.querySelector('meta[name="theme-color"]').content=document.documentElement.style.getPropertyValue("--bg")||(d?"#000000":"#ffffff");document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:0]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg").title=tx;$("tg2").textContent=tx;tb()}
+function theme(){var u=me?U():null,d=TM.sys()?matchMedia("(prefers-color-scheme: dark)").matches:ld("bpm_tema",false);document.documentElement.dataset.theme=d?"dark":"light";TM.ap();document.querySelector('meta[name="theme-color"]').content=document.documentElement.style.getPropertyValue("--bg")||(d?"#000000":"#ffffff");document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:0]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg").title=tx;$("tg2").textContent=tx;tb()}
 function togg(){var d=document.documentElement.dataset.theme!="dark";TM.fix();if(me){U().dark=d;save()}sv("bpm_tema",d);$("kd").checked=d;theme()}
 function gerr(t){$("ge").textContent=t}
 function gtab(i){$("fs").hidden=i!=0;$("fl").hidden=i!=1;$("gtit").textContent=i?"Entrar na Equipe Bota pra Moer":"Criar conta na Equipe Bota pra Moer";$("gs").textContent=i?"Bem-vindo de volta":"Crie seu perfil";$("gf").innerHTML=i?'Não possui conta? <button class="lk" data-a="gtab" data-i="0">Criar conta</button>':'Já possui conta? <button class="lk" data-a="gtab" data-i="1">Entrar</button>';gerr("")}
@@ -1207,6 +1207,10 @@ function npState(){var h=playing?PAUSEI:PLAYI;$("nppp").innerHTML=h;$("nppp2").i
 function npUpd(){$("np").classList.toggle("pod",!!podOn);if(podOn){podNp();return}if(cur<0)return;$("npart").innerHTML=art(cur);$("npt").textContent=T[cur][0];$("npa").textContent=T[cur][1];$("npadd").hidden=true;npTick();npState()}
 function npOpen(){if(cur<0&&!podOn)return;npUpd();$("np").classList.add("open")}
 function prev(){if(podOn){if(pos>5){seekTo(0)}else podStep(-1);return}if(pos>5){seekTo(0);return}if(Q&&Q.length){var k=Q.indexOf(cur);tocar(Q[(k-1+Q.length)%Q.length],Q)}else tocar(nxt(cur,-1))}
+/* pula sozinho a musica que nao toca; para depois de 5 seguidas ou sem internet */
+var falhas=0,puloT=null;
+function pularFalha(){if(podOn||cur<0||navigator.onLine===false||falhas>=5)return;var i=cur;clearTimeout(puloT);
+ puloT=setTimeout(function(){if(cur!==i||podOn)return;falhas++;toast("Essa música não tocou. Pulando para a próxima…",2500);next()},2000)}
 function next(){if(podOn){podStep(1);return}if(shuf){var pool=Q&&Q.length?Q:TI(),r;do{r=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&r==cur);tocar(r,Q)}else if(Q&&Q.length){var k=Q.indexOf(cur);tocar(Q[(k+1)%Q.length],Q)}else tocar(nxt(cur,1))}
 function npAct(a,b){
 if(a=="npclose"){if($("npcv").classList.contains("fsx"))npFs();$("np").classList.remove("open");if(history.state&&history.state.np)history.back()}
@@ -1234,7 +1238,7 @@ $("panel").addEventListener("keydown",function(e){if(e.key!="Tab")return;var f=[
 function pm(t,ok){var e=$("pm");e.textContent=t;e.className="err"+(ok?" ok":"")}
 function pt(t){var N={perfil:"Informações pessoais",email:"Trocar e-mail",senha:"Trocar senha",acess:"Acessibilidade"};$("ptit").textContent=N[t];$("ptabs").hidden=t=="acess";pm("");var u=U();
 [].forEach.call(document.querySelectorAll("#panel [data-t]"),function(e){if(e.tagName=="BUTTON")e.classList.toggle("on",e.dataset.t==t);else e.hidden=e.dataset.t!=t});
-$("pnm").value=u.name;$("pus").value="@"+me;$("pprev").innerHTML=av(u);$("pem").placeholder=u.email;$("kd").checked=ld("bpm_tema",true);[].forEach.call(document.querySelectorAll("#sz button"),function(b,k){var s=k==(u.fs!=null?u.fs:0);b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});pphoto=null;[].forEach.call(document.querySelectorAll("#ptabs button"),function(b){b.setAttribute("aria-pressed",b.dataset.t==t)})}
+$("pnm").value=u.name;$("pus").value="@"+me;$("pprev").innerHTML=av(u);$("pem").placeholder=u.email;$("kd").checked=ld("bpm_tema",false);[].forEach.call(document.querySelectorAll("#sz button"),function(b,k){var s=k==(u.fs!=null?u.fs:0);b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});pphoto=null;[].forEach.call(document.querySelectorAll("#ptabs button"),function(b){b.setAttribute("aria-pressed",b.dataset.t==t)})}
 var pphoto=null;
 document.addEventListener("click",function(e){if(!e.target.closest("#mw"))$("dd").classList.remove("open");var nv=e.target.closest("[data-h]");if(nv){e.preventDefault();var hh=nv.dataset.h;if(hh=="lancamentos"&&nv.classList.contains("lg")&&isAdm())hh="admin";go(hh);try{location.hash=hh}catch(x){}return}var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,i=+b.dataset.i,l=sel&&lst(sel);
 if(a=="gtab")gtab(i);
@@ -1723,7 +1727,9 @@ function startPlay(md,usr){mclear();if(EQ)EQ.stop();curMd=md||null;var t=mtok;DU
  hasM=true;mkind=md.kd;msMeta();
  if(md.kd=="y"){DUR=0;lastYS=-2;setView("yt");ytShow(md.id);ui(true);if(usr)$("np").classList.add("open");return}
  var vid=isVidMd(md);E=vid?VM:AU;setView(vid?"vid":"");if(vid&&usr)$("np").classList.add("open");ui(true);
- (async function(){var src;if(md.kd=="l")src=normLink(md.l);else{var b=await mget(md.key);if(t!=mtok)return;if(!b){hasM=false;mkind="";ui(false);toast("Arquivo não encontrado neste navegador. Envie de novo.",4500);return}murl=URL.createObjectURL(b);src=murl}
+ (async function(){var src;if(md.kd=="l")src=normLink(md.l);else{var b=await mlocal(md.key);if(t!=mtok)return;
+   /* sem copia no celular: toca direto do servidor, sem esperar baixar o arquivo inteiro */
+   if(b){murl=URL.createObjectURL(b);src=murl}else src="/api/media/"+encodeURIComponent(md.key)}
   if(!vid)E=EQ.el(src);E.src=src;try{await E.play()}catch(x){if(t==mtok){ui(false);if(x&&x.name!="AbortError")toast("Toque em ▶ para iniciar")}}})()}
 function bindM(el){
  el.addEventListener("timeupdate",function(){if(el!==E||!hasM||mkind=="y")return;if(el.duration&&isFinite(el.duration)){DUR=el.duration;pos=el.currentTime/el.duration*100;$("fill").style.width=pos+"%";npTick()}});
@@ -1731,7 +1737,8 @@ function bindM(el){
  el.addEventListener("play",function(){if(el===E&&hasM)ui(true)});
  el.addEventListener("pause",function(){if(el===E&&hasM&&!el.ended)ui(false)});
  el.addEventListener("ended",function(){if(el!==E||!hasM)return;ui(false);if(podOn)podStep(1);else next()});
- el.addEventListener("error",function(){if(el!==E||!hasM||mkind=="y"||!el.getAttribute("src"))return;ui(false);toast(el.error&&el.error.code==4?"Esse link não é um arquivo de áudio direto (ou o servidor bloqueia tocar fora do site). Use um .mp3/.m4a direto, um link do YouTube ou envie o arquivo.":"Não foi possível tocar este arquivo ou link.",6500)})}
+ el.addEventListener("error",function(){if(el!==E||!hasM||mkind=="y"||!el.getAttribute("src"))return;ui(false);toast(el.error&&el.error.code==4?"Esse link não é um arquivo de áudio direto (ou o servidor bloqueia tocar fora do site). Use um .mp3/.m4a direto, um link do YouTube ou envie o arquivo.":"Não foi possível tocar este arquivo ou link.",6500);pularFalha()})
+ el.addEventListener("playing",function(){if(el===E)falhas=0})}
 bindM(AU);bindM(VM);
 
 /* EQUALIZADOR */
@@ -1989,9 +1996,15 @@ function initBase(){if(SYNC.base)return;SYNC.base=true;Object.keys(SY).forEach(f
 function sess(){return !!(me&&users[me]&&users[me].uid)}
 function canPush(r){if(!sess())return false;if(isAdm())return true;if(r.kind=="us")return true;return !!(r.data&&r.data.u&&r.data.u==me)}
 function qpush(k,v){PQ[k]=v;clearTimeout(pT);pT=setTimeout(flushPush,700)}
+/* envia cada capa como arquivo e guarda so o endereco: o documento de capas fica pequeno */
+async function capaArquivo(o,campo){var d=o&&o[campo];if(typeof d!="string"||d.indexOf("data:image/")!==0)return;
+ var p=d.indexOf(","),tipo=d.slice(5,d.indexOf(";")),bin=atob(d.slice(p+1)),a=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ var nome="cv"+hsh(d)+"-"+d.length,r=await fetch("/api/media/"+nome,{method:"PUT",credentials:"same-origin",headers:{"x-bpm":"1","content-type":tipo},body:new Blob([a],{type:tipo})});
+ if(!r.ok)throw new Error("Erro "+r.status);o[campo]="/api/media/"+nome}
+async function capasParaArquivos(h){var e=h&&h.e||{},k;if(h&&h.b)await capaArquivo(h.b,"img");for(k in e.c||{})await capaArquivo(e.c[k],"c");for(k in e.m||{})await capaArquivo(e.m[k],"c")}
 async function flushPush(){pushing=true;
  try{for(var k in PQ){var v=PQ[k];delete PQ[k];var sp=SY[k];
-  if(sp.doc){if(sess()&&isAdm()){try{await api("/docs",{body:{key:sp.doc,data:v}})}catch(e){console.warn("doc:",e.message)}}continue}
+  if(sp.doc){if(sess()&&isAdm()){try{if(sp.doc=="hid"){await capasParaArquivos(v);guarda(k,v)}await api("/docs",{body:{key:sp.doc,data:v}})}catch(e){console.warn("doc:",e.message);toast("Não salvou no servidor: "+e.message+". Envie a capa de novo.",8000)}}continue}
   var cur=rowMap(k,v),old=BASE[k]||{},ups=[],dels=[],id;
   for(id in cur){var o=old[id];if((!o||canon(o.data)!==canon(cur[id].data))&&canPush(cur[id]))ups.push(cur[id])}
   if(sp.del)for(id in old){if(!cur[id]&&sess()&&(isAdm()||(old[id].data&&old[id].data.u&&old[id].data.u==me)))dels.push(old[id])}
@@ -2006,7 +2019,9 @@ async function loadAuthors(R){var need={},kd;for(kd in R)R[kd].forEach(function(
  for(i=0;i<list.length;i+=50){var ch=list.slice(i,i+50),r;try{r=await api("/authors?u="+encodeURIComponent(ch.join(",")))}catch(e){break}
   (r.rows||[]).forEach(function(p){var o=users[p.username];if(o&&o.uid)return;users[p.username]=Object.assign(o||{},{name:p.name||p.username,photo:p.photo||""})});ch.forEach(function(u){AUF[u]=1})}
  try{LS.setItem("bpm_users",JSON.stringify(users))}catch(e){}}
-async function migrate(){var fk="bpm_mig4_"+users[me].uid;if(ld(fk,false))return;var ok=true,k;
+async function migrate(){var fk="bpm_mig4_"+users[me].uid;if(ld(fk,false))return;
+ /* memoria cheia: nao reenvia tudo a cada abertura */
+ if(Object.keys(CHEIO).length)return;var ok=true,k;
  for(k in SY){var sp=SY[k],v=sp.get();
   if(sp.doc){if(isAdm()){try{await api("/docs",{body:{key:sp.doc,data:v,onlyIfMissing:true}})}catch(e){ok=false}}continue}
   var rows=sp.to(v).filter(canPush).map(function(x){return {kind:x.kind,id:x.id,data:x.data}});
@@ -2044,14 +2059,29 @@ function aplicarNovos(n){var k;
   UE.forEach(function(e,k){var ok=!!PS[e.s];PE.push([ok?e.s:0,e.t,e.m||0,e.md]);if(e.d||!ok)UDE[NBE+k]=1});
   BASE.bpm_ushows=rowMap("bpm_ushows",US);BASE.bpm_uepis=rowMap("bpm_uepis",UE)}
  regCDs();R()}
+/* guarda no celular (IndexedDB, bem maior) o que ja foi baixado: nas proximas vezes so baixa o que mudou */
+var rowsDB=null;
+function rdb(){return rowsDB||(rowsDB=new Promise(function(res){try{var q=indexedDB.open("bpm_rows",1);q.onupgradeneeded=function(){q.result.createObjectStore("r")};q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}}catch(e){res(null)}}))}
+async function rowsLer(){var db=await rdb();if(!db)return;await new Promise(function(res){try{var q=db.transaction("r").objectStore("r").getAll();q.onsuccess=function(){(q.result||[]).forEach(function(x){ROWS[x.kind+"/"+x.id]=x});res()};q.onerror=function(){res()}}catch(e){res()}})}
+async function rowsGravar(novas,apagar){var db=await rdb();if(!db)return;try{var st=db.transaction("r","readwrite").objectStore("r");novas.forEach(function(x){st.put(x,x.kind+"/"+x.id)});apagar.forEach(function(k){st.delete(k)})}catch(e){}}
+/* baixa em 4 filas, tentando ate 3 vezes cada lote; o que ja veio fica guardado */
+async function baixar(need){var lotes=[],falhou=null,kd,i;
+ for(kd in need)for(i=0;i<need[kd].length;i+=40)lotes.push({kind:kd,ids:need[kd].slice(i,i+40)});
+ lotes.reverse();
+ async function fila(){var l;while((l=lotes.pop())){for(var t=1;;t++){try{var r=await api("/items/get",{body:l}),novas=[];
+   (r.rows||[]).forEach(function(x){var o={kind:x.kind,id:x.id,data:x.data,u:x.updated_at};ROWS[x.kind+"/"+x.id]=o;novas.push(o)});
+   await rowsGravar(novas,[]);break}catch(e){if(t>=3){falhou=e;break}await new Promise(function(f){setTimeout(f,1000*t)})}}}}
+ await Promise.all([fila(),fila(),fila(),fila()]);
+ if(falhou){setTimeout(ping,10000);throw falhou}}
 async function pull(){if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;
  try{
   if(Object.keys(PQ).length||pushing){clearTimeout(pT);await flushPush()}
   if(sess())await migrate();
+  if(SYNC.first&&!Object.keys(ROWS).length)await rowsLer();
   var ls=await listRows(),seen={},need={};
   ls.forEach(function(x){var k=x.kind+"/"+x.id;seen[k]=1;if(!ROWS[k]||ROWS[k].u!==x.updated_at)(need[x.kind]=need[x.kind]||[]).push(x.id)});
-  Object.keys(ROWS).forEach(function(k){if(!seen[k])delete ROWS[k]});
-  for(var kd in need){var ids=need[kd];for(var i=0;i<ids.length;i+=40){var r=await api("/items/get",{body:{kind:kd,ids:ids.slice(i,i+40)}});(r.rows||[]).forEach(function(x){ROWS[x.kind+"/"+x.id]={kind:x.kind,id:x.id,data:x.data,u:x.updated_at}})}}
+  var fora=Object.keys(ROWS).filter(function(k){return !seen[k]});fora.forEach(function(k){delete ROWS[k]});rowsGravar([],fora);
+  await baixar(need);
   var R={};Object.keys(ROWS).forEach(function(k){var x=ROWS[k];(R[x.kind]=R[x.kind]||[]).push(x)});
   var dr=await api("/docs");var D=dr.docs||{};
   await loadAuthors(R);
@@ -3484,20 +3514,28 @@ html.tpreto[data-theme=dark] body #panel#panel :is(.hd button,#ptabs button.on,#
 <script>/* ativar notificacoes no app instalado */
 (function(){
 if(!("serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window)||!/^https?:/.test(location.protocol))return;
-var PUB="BPx4gYjPS6g_FjgfxAFmT3pYqfgWz4CG_Yr3ivhfQ8lsgoliSAoqWl0dRlLAFLhNb6gPP5iKGw11xJQjle2wk78";
 function bytes(t){var r=atob(t.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-t.length%4)%4));return Uint8Array.from(r,function(c){return c.charCodeAt(0)})}
 var reg=navigator.serviceWorker.register("/sw.js");
-function assinar(){return reg.then(function(){return navigator.serviceWorker.ready}).then(function(r){return r.pushManager.getSubscription().then(function(a){return a||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(PUB)})})}).then(function(a){return fetch("/push/subscribe",{method:"POST",headers:{"content-type":"application/json","x-bpm":"1"},body:JSON.stringify({endpoint:a.endpoint})})}).then(function(r){if(!r.ok)throw 0})}
+async function assinar(){
+ var k=(await (await fetch("/api/push/key")).json()).key,chave=bytes(k);await reg;
+ var r=await navigator.serviceWorker.ready,a=await r.pushManager.getSubscription();
+ /* assinatura feita com a chave antiga nao recebe nada: refaz */
+ if(a&&a.options.applicationServerKey&&new Uint8Array(a.options.applicationServerKey).join()!==chave.join()){await a.unsubscribe();a=null}
+ if(!a)a=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave});
+ var f=await fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json","x-bpm":"1"},body:JSON.stringify({endpoint:a.endpoint})});
+ if(!f.ok)throw 0}
 var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 if(Notification.permission=="granted"){assinar().catch(function(){});return}
 if(!app||Notification.permission!="default")return;
-var c=document.createElement("div");
-c.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(var(--tb,62px) + 90px);max-width:420px;margin:auto;z-index:99997;background:#111;color:#fff;border:1px solid #333;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)";
-c.innerHTML='<b style="color:#FFD400">Músicas e CDs novos</b><div style="margin:4px 0 10px;font-size:.88rem">Receba um aviso no celular quando sair lançamento.</div><button type="button" style="background:#D90000;color:#fff;border:0;border-radius:20px;padding:9px 20px;font-weight:700;margin-right:8px">Ativar</button><button type="button" style="background:none;color:#bbb;border:0;padding:9px">Agora não</button>';
+try{if(Date.now()-(+localStorage.getItem("bpm_aviso_nao")||0)<6048e5)return}catch(e){}
+var st=document.createElement("style");
+st.textContent="#avisopush{position:fixed;left:12px;right:12px;bottom:calc(var(--tb,62px) + 28px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:99997;box-sizing:border-box;padding:20px;background:var(--bg,#fff);color:#555;border:1px solid rgba(128,128,128,.25);border-radius:24px;box-shadow:0 16px 48px rgba(0,0,0,.28);font-family:Rubik,sans-serif;animation:avin .28s ease-out}@keyframes avin{from{opacity:0;transform:translateY(16px)}}@media(prefers-reduced-motion:reduce){#avisopush{animation:none}}[data-theme=dark] #avisopush{background:#171717;color:#d0d0d0}html.tcor #avisopush{background:var(--bg);color:var(--h1)}#avisopush .t{display:flex;gap:14px;align-items:flex-start}#avisopush .i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--btn,#D90000);color:#fff}#avisopush b{display:block;color:var(--h1);font:400 1.15rem/1.25 'Titan One',Rubik,sans-serif}#avisopush p{margin:6px 0 0;font-size:.9rem;line-height:1.45}#avisopush .a{display:flex;gap:8px;margin-top:18px}#avisopush button{min-height:48px;border:0;border-radius:999px;padding:0 18px;font:700 .95rem Rubik,sans-serif;cursor:pointer}#avisopush .s{flex:1;background:var(--btn,#D90000);color:#fff}#avisopush .n{background:transparent;color:inherit}#avisopush button:focus-visible{outline:3px solid var(--h1);outline-offset:2px}html.tpreto[data-theme=dark] #avisopush :is(.i,.s){color:#000}";
+document.head.appendChild(st);
+var c=document.createElement("div");c.id="avisopush";c.setAttribute("role","dialog");c.setAttribute("aria-label","Avisos de lançamento");
+c.innerHTML='<div class="t"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.700 21a2 2 0 01-3.400 0"/></svg></span><div><b>Saiu música nova?</b><p>Ative os avisos e saiba na hora quando chegar música ou CD.</p></div></div><div class="a"><button type="button" class="n">Agora não</button><button type="button" class="s">Ativar avisos</button></div>';
 document.body.appendChild(c);
-var b=c.querySelectorAll("button");
-b[0].onclick=function(){Notification.requestPermission().then(function(p){c.remove();if(p=="granted")assinar().then(function(){toast("Notificações ativadas",3000)}).catch(function(){toast("Não foi possível ativar agora",4000)})})};
-b[1].onclick=function(){c.remove()};
+c.querySelector(".s").onclick=function(){Notification.requestPermission().then(function(p){c.remove();if(p!="granted"){toast("Avisos bloqueados. Libere nas configurações do celular",5000);return}assinar().then(function(){toast("Avisos ativados",3000)}).catch(function(){toast("Não foi possível ativar agora",4000)})})};
+c.querySelector(".n").onclick=function(){try{localStorage.setItem("bpm_aviso_nao",String(Date.now()))}catch(e){}c.remove()};
 })();
 </script>
 <style>#v-env#v-env .xv{background:transparent;border:0;box-shadow:none;padding-left:0;padding-right:0}</style>
@@ -3685,10 +3723,23 @@ html[data-theme=dark] body #tms#tms .tmc button[aria-label="Preto"]{background:#
 <style id="logo-menor">html body #load .spin{width:72px;height:72px}html body #load .spin img{inset:12px;width:48px;height:48px}</style>
 <style id="busca-uma-fileira">html body main#inicio #v-busca#v-busca #bres .tl{display:flex!important;flex-direction:column!important;gap:6px!important}html body main#inicio #v-busca#v-busca #bres .tl>*{width:100%!important;max-width:none!important;min-width:0}</style>
 <style id="fila-largura">html body #fila#fila .fp,html body #fila#fila .fl,html body #fila#fila .fr,html body #fila#fila .fh{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}html body #fila#fila .fl{overflow-x:hidden!important}html body #fila#fila .fn{flex:1 1 0!important;min-width:0!important;overflow:hidden;text-align:left}</style>
-<style id="cd-botoes-branco">html[data-theme="dark"]:not(.tcor) body #np#np small,html[data-theme="dark"]:not(.tcor) body #np#np small *{color:#fff!important}html[data-theme] body #v-cd#v-cd .cdown .follow{background:var(--h1)!important;color:var(--bg,#000)!important;border:1px solid var(--h1)!important;padding:8px 18px!important;min-width:96px;justify-content:center;font-size:.85rem!important;box-shadow:none!important}html[data-theme] body #v-cd#v-cd .cdown .follow *{color:var(--bg,#000)!important}html[data-theme] body #v-cd#v-cd .cdown .follow.on{background:transparent!important;color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdown .follow.on *{color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdsh{gap:12px!important;align-items:center}html[data-theme] body #v-cd#v-cd .cdsh button{width:46px!important;height:46px!important;box-shadow:none!important}html[data-theme] body #v-cd#v-cd .cdsh button[data-bc="play"]{width:60px!important;height:60px!important;background:linear-gradient(145deg,#ff2a2a,#b00000)!important;color:#fff!important;box-shadow:0 8px 20px rgba(217,0,0,.4)!important}html[data-theme] body #v-cd#v-cd .cdsh button:not([data-bc="play"]):not([data-w="wa"]):not([data-w="fb"]){background:color-mix(in srgb,var(--h1) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--h1) 18%,transparent)!important;color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdsh button:not([data-bc="play"]):not([data-w="wa"]):not([data-w="fb"]) svg[fill]:not([fill="none"]){fill:currentColor}html[data-theme="dark"]:not(.tcor) {--tx:#fff;--tx2:#c4c4c4;--h1:#fff}html[data-theme="dark"]:not(.tcor) body{color:#fff}</style>
+<style id="cd-botoes-branco">html[data-theme="dark"]:not(.tcor) body #np#np small,html[data-theme="dark"]:not(.tcor) body #np#np small *{color:#fff!important}html[data-theme] body #v-cd#v-cd .cdown .follow{background:var(--h1)!important;color:var(--bg,#000)!important;border:1px solid var(--h1)!important;padding:8px 18px!important;min-width:96px;justify-content:center;font-size:.85rem!important;box-shadow:none!important}html[data-theme] body #v-cd#v-cd .cdown .follow *{color:var(--bg,#000)!important}html[data-theme] body #v-cd#v-cd .cdown .follow.on{background:transparent!important;color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdown .follow.on *{color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdsh{gap:12px!important;align-items:center}html[data-theme] body #v-cd#v-cd .cdsh button{width:46px!important;height:46px!important;box-shadow:none!important}html[data-theme] body #v-cd#v-cd .cdsh button[data-bc="play"]{width:60px!important;height:60px!important;background:linear-gradient(145deg,#ff2a2a,#b00000)!important;color:#fff!important;box-shadow:0 8px 20px rgba(217,0,0,.4)!important}html[data-theme] body #v-cd#v-cd .cdsh button:not([data-bc="play"]):not([data-w="wa"]):not([data-w="fb"]){background:color-mix(in srgb,var(--h1) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--h1) 18%,transparent)!important;color:var(--h1)!important}html[data-theme] body #v-cd#v-cd .cdsh button:not([data-bc="play"]):not([data-w="wa"]):not([data-w="fb"]) svg[fill]:not([fill="none"]){fill:currentColor}
+html[data-theme] body #v-cd#v-cd .cdsh button:not([data-bc="play"]):not([data-w="wa"]):not([data-w="fb"]) svg[stroke]{stroke:currentColor}html[data-theme="dark"]:not(.tcor) {--tx:#fff;--tx2:#c4c4c4;--h1:#fff}html[data-theme="dark"]:not(.tcor) body{color:#fff}</style>
 <style id="play-capa">html[data-theme="dark"]:not(.tcor) body #np#np#np #npa{color:#fff!important}#cdplaybox{position:relative;display:block;width:max-content;max-width:100%;margin:0 auto}#cdplaybox>img{display:block;margin:0 auto}html[data-theme] body #v-cd#v-cd #cdplaybox>button[data-bc="play"]{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:96px!important;height:96px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#D90000!important;display:grid;place-items:center;cursor:pointer}html body #v-cd#v-cd #cdplaybox>button[data-bc="play"] svg{width:80px!important;height:80px!important;fill:#D90000!important}</style>
 <script>(function(){var v=document.getElementById("v-cd");if(!v)return;function m(){var novo=v.querySelector('.cdsh [data-bc="play"]');if(!novo)return;var img=[].find.call(v.querySelectorAll("img"),function(i){return !i.closest("button,.cdown,#cdplaybox")});var box=v.querySelector("#cdplaybox");if(!box){if(!img)return;box=document.createElement("div");box.id="cdplaybox";img.parentNode.insertBefore(box,img);box.appendChild(img)}var velho=box.querySelector("button");if(velho)velho.remove();box.appendChild(novo)}new MutationObserver(m).observe(v,{childList:true,subtree:true});m()})()</script>
 <style id="play-amendoado">html body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg{overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))!important}html body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{stroke:#D90000;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}</style>
 <style id="play-baixo">html[data-theme] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"]{top:auto!important;bottom:6px!important;transform:translateX(-50%)!important}html[data-theme="dark"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"],html[data-theme="dark"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg,html[data-theme="dark"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{color:#fff!important;fill:#fff!important}html[data-theme="dark"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{stroke:#fff!important}html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"],html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg,html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{color:#111!important;fill:#111!important}html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{stroke:#111!important}</style>
+<style id="capa-play-seguir">
+html body #v-cd#v-cd#v-cd .cdc{padding:0!important;overflow:hidden!important;aspect-ratio:1/1;height:auto!important}
+html body #v-cd#v-cd#v-cd .cdc #cdplaybox{width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
+html body #v-cd#v-cd#v-cd .cdc #cdplaybox>img,html body #v-cd#v-cd#v-cd .cdc>img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:cover!important;border-radius:inherit!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"],html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg,html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{color:#D90000!important;fill:#D90000!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd #cdplaybox>button[data-bc="play"] svg path{stroke:#D90000!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow{background:#D90000!important;border-color:#D90000!important;color:#fff!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow *{color:#fff!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow.on{background:transparent!important;color:#D90000!important}
+html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow.on *{color:#D90000!important}
+html body #v-cd#v-cd .cdown .follow:not(.on) svg{display:none!important}
+</style>
 </body>
 </html>
