@@ -974,11 +974,13 @@ html[data-tam=p] body .grid>.cd .cv,html[data-tam=m] body .grid>.cd .cv{grid-row
 </style>
 <script>
 var SB=true;
-var $=function(i){return document.getElementById(i)},LS=null,mem={};
+var $=function(i){return document.getElementById(i)},LS=null,mem={},CHEIO={};
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-rm"))t.remove()},true);
 try{LS=window.localStorage}catch(e){}
-function ld(k,d){try{var v=LS.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}}
-function sv(k,v){mem[k]=v;try{LS.setItem(k,JSON.stringify(v))}catch(e){}}
+function ld(k,d){if(CHEIO[k])return mem[k];try{var v=LS.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}}
+function sv(k,v){mem[k]=v;try{LS.setItem(k,JSON.stringify(v));delete CHEIO[k]}catch(e){CHEIO[k]=1}}
+/* grava o que veio do servidor; se a memoria do celular estiver cheia, guarda so na memoria e devolve false */
+function guarda(k,v){var t=JSON.stringify(v);try{LS.setItem(k,t);delete CHEIO[k];return true}catch(e){mem[k]=JSON.parse(t);CHEIO[k]=1;return false}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cap(s){return s.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()}
 var FS=[76,84,90,106,122,140],users=ld("bpm_users",{}),me=null,photo="",sel=null,cur=-1,Q=null,playing=false,pos=0,timer=null,delArm=false;
@@ -2026,6 +2028,22 @@ function novBanner(){if($("nvb"))return;var d=document.createElement("button");d
  d.onclick=function(){location.reload()};document.body.appendChild(d)}
 function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
 function ping(){clearTimeout(pingT);pingT=setTimeout(pull,1200)}
+/* mostra musicas e capas novas sem depender de salvar no celular e sem recarregar a pagina */
+function aplicarNovos(n){var k;
+ if(n.bpm_hid){HID=n.bpm_hid;["m","p","s","f"].forEach(function(x){HID[x]=HID[x]||{}});hideDemo()}
+ if(n.bpm_feat)FE=n.bpm_feat;
+ if(n.bpm_ver)VER=n.bpm_ver;
+ if(n.bpm_amedia)AM=n.bpm_amedia;
+ if(n.bpm_utracks){var antes=UT.length;UT=n.bpm_utracks;
+  for(k=0;k<Math.max(antes,UT.length);k++)delete UD[iu(k)];
+  for(k=UT.length;k<antes;k++)UD[iu(k)]=1;
+  UT.forEach(function(u,k){u.t=semExt(u.t);T[iu(k)]=[u.t,u.a,u.g,u.s||40,u.a.split(",")[0].trim(),(u.u==ADMIN||u.adm?"":"Comunidade"),u.c||""];if(u.d)UD[iu(k)]=1});
+  BASE.bpm_utracks=rowMap("bpm_utracks",UT)}
+ if(n.bpm_ushows||n.bpm_uepis){US=n.bpm_ushows||US;UE=n.bpm_uepis||UE;PS.length=DEMO_S;PE.length=NBE;UDE={};
+  US.forEach(function(u,k){PS.push(mkShow(u,k))});
+  UE.forEach(function(e,k){var ok=!!PS[e.s];PE.push([ok?e.s:0,e.t,e.m||0,e.md]);if(e.d||!ok)UDE[NBE+k]=1});
+  BASE.bpm_ushows=rowMap("bpm_ushows",US);BASE.bpm_uepis=rowMap("bpm_uepis",UE)}
+ regCDs();R()}
 async function pull(){if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;
  try{
   if(Object.keys(PQ).length||pushing){clearTimeout(pT);await flushPush()}
@@ -2038,14 +2056,15 @@ async function pull(){if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;
   var dr=await api("/docs");var D=dr.docs||{};
   await loadAuthors(R);
   if(Object.keys(PQ).length||pushing){SYNC.busy=false;ping();return}
-  var cat=false,live=false;
+  var cat=false,live=false,novos={},cheio=false;
   Object.keys(SY).forEach(function(k){var sp=SY[k],nv,lv;
-   if(sp.doc){nv=D[sp.doc]!==undefined?D[sp.doc]:sp.def();lv=ld(k,sp.def());if(canon(nv)!==canon(lv)){try{LS.setItem(k,JSON.stringify(nv))}catch(e){}cat=true}return}
+   if(sp.doc){nv=D[sp.doc]!==undefined?D[sp.doc]:sp.def();lv=ld(k,sp.def());if(canon(nv)!==canon(lv)){novos[k]=nv;if(!guarda(k,nv))cheio=true;cat=true}return}
    nv=sp.from(R);
    if(sp.live){if(canon(nv)!==canon(sp.get())){sp.set(nv);try{LS.setItem(k,JSON.stringify(nv))}catch(e){}BASE[k]=rowMap(k,nv);live=true}}
-   else{lv=ld(k,[]);if(canon(nv)!==canon(lv)){try{LS.setItem(k,JSON.stringify(nv))}catch(e){}cat=true}}});
+   else{lv=ld(k,[]);if(canon(nv)!==canon(lv)){novos[k]=nv;if(!guarda(k,nv))cheio=true;cat=true}}});
   var first=SYNC.first;SYNC.first=false;
-  if(cat){if(first&&!ssGet("bpm_hyd2")){try{sessionStorage.setItem("bpm_hyd2","1");location.reload();return}catch(e){}}novBanner()}
+  if(cat&&cheio){try{aplicarNovos(novos)}catch(e){console.warn("aplicar:",e)}}
+  else if(cat){if(first&&!ssGet("bpm_hyd2")){try{sessionStorage.setItem("bpm_hyd2","1");location.reload();return}catch(e){}}novBanner()}
   else if(live){try{if(first)R();else{if(cv=="feed")rFeed();if(podOn&&pcur>=0)rCom()}}catch(e){}}
   if(first&&sess())pushFiles()
  }catch(e){console.warn("pull:",e)}
