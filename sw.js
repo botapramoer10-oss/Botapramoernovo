@@ -1,4 +1,4 @@
-const V = "bpm-v55";
+const V = "bpm-v58";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-v3.png", "icon-512-v3.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,7 +24,7 @@ self.addEventListener("push", e => {
       const capa = m.id ? "/api/push/capa?id=" + encodeURIComponent(m.id) : "";
       return self.registration.showNotification("Lançamento na Bota pra Moer", {
         body: m.t ? m.t + (m.a ? " – " + m.a : "") : "Tem música nova no site.",
-        icon: capa || "/icon-192-v5.png", image: capa || undefined, badge: "/icon-192-v5.png", tag: "lancamento", renotify: true
+        icon: "/icon-192-v5.png", image: capa || undefined, badge: "/badge-v1.png", tag: "lancamento", renotify: true
       });
     }));
 });
