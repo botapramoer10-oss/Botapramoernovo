@@ -608,6 +608,10 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
 
  <div class="view" id="v-lanc">
   <button type="button" id="hero" aria-label="Capa destacada"><img alt="Capa destacada"></button>
+  <section id="topoS" hidden>
+   <div class="sh"><h2>Destaque da equipe</h2></div>
+   <div class="grid" id="topoG"></div>
+  </section>
     <section id="atl">
     <h2 id="ouca">Ouça agora</h2>
     <div id="ql"></div>
@@ -1106,7 +1110,8 @@ var cdk={},vis={},lista=[];covs().forEach(function(c){cdFaixas(c[4]).forEach(fun
 function chave(k){return cdk[k]||(UCD[k]?"u"+UCD[k][0]:"a"+T[k][4])}
 function por(k,sub){var g=chave(k);if(vis[g])return;vis[g]=1;lista.push(card(k,sub))}
 function top(l){return l.slice().sort(function(a,b){return nPlays(b)-nPlays(a)})[0]}
-FE.filter(alive).forEach(function(k){por(k,"Destaque da equipe")});
+/* destaques no topo, o mais recente primeiro; não repetem mais abaixo */
+var dq=FE.filter(alive).reverse();$("topoS").hidden=!dq.length;$("topoG").innerHTML=dq.map(function(k){vis[chave(k)]=1;return card(k,"Destaque da equipe")}).join("");
 covs().slice(0,8).forEach(function(c){var l=cdFaixas(c[4]);if(l.length)por(top(l),false)});
 mix.forEach(function(x){if(x.i!=null)por(x.i,"mais ouvida")});
 destaque(UU()).forEach(function(d){por(d[0],d[1]?GN[T[d[0]][2]]+", "+d[1]:"")});
@@ -3740,6 +3745,17 @@ html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow *{color:#fff!import
 html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow.on{background:transparent!important;color:#D90000!important}
 html[data-theme="light"] body #v-cd#v-cd#v-cd .cdown .follow.on *{color:#D90000!important}
 html body #v-cd#v-cd .cdown .follow:not(.on) svg{display:none!important}
+</style>
+<style id="tops-fila">/* Tops sempre em fila, em qualquer tema e tamanho */
+html body #v-tops #chart{display:flex;flex-direction:column;gap:12px}
+html body #v-tops #chart .tr{display:flex;flex-direction:row;align-items:center;gap:14px;margin:0;padding:10px 12px;border-radius:12px;background:var(--bg)!important;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+html[data-theme=dark] body #v-tops #chart .tr{border:1px solid rgba(255,255,255,.12)}
+html body #v-tops #chart .tr .cvs{flex:0 0 68px;width:68px;height:68px;aspect-ratio:auto}
+html body #v-tops #chart .tr .tx{flex:1;min-width:0}
+html body #v-tops #chart .tr .rk{display:block}
+html body #v-tops #chart .tr .pls{display:block}
+html body #v-tops #chart .tr>.pl{display:grid;place-items:center;flex:none;width:46px;height:46px}
+html body #v-tops #chart .tr>.xmn{flex:none;width:28px;height:44px;margin:0;padding:0}
 </style>
 </body>
 </html>

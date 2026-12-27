@@ -245,8 +245,8 @@ async function enviarPendentes(env, origin) {
 }
 
 // marca todos os aparelhos para receber, no máximo uma vez a cada 2 minutos (um CD = um aviso)
-async function anunciar(env, d) {
-  const v = JSON.stringify({ t: String(d.cdn || d.t).slice(0, 120), a: String(d.a).slice(0, 120), ts: now() });
+async function anunciar(env, d, id) {
+  const v = JSON.stringify({ t: String(d.cdn || d.t).slice(0, 120), a: String(d.a).slice(0, 120), id, ts: now() });
   const ant = await env.DB.prepare("SELECT v FROM cfg WHERE k = 'ultimo'").first();
   const recente = ant && now() - (safeParse(ant.v, {}).ts || 0) < 120000;
   if (recente) return;
@@ -271,6 +271,16 @@ async function route(req, env, url, ctx) {
   if (p === "/push/latest" && m === "GET") {
     const r = await env.DB.prepare("SELECT v FROM cfg WHERE k = 'ultimo'").first();
     return json(r ? safeParse(r.v, {}) : {});
+  }
+  // capa que aparece dentro da notificação
+  if (p === "/push/capa" && m === "GET") {
+    const x = await env.DB.prepare("SELECT data FROM items WHERE kind = 'ut' AND id = ?").bind(String(url.searchParams.get("id") || "")).first();
+    const d = (x && safeParse(x.data, null)) || {};
+    const c = d.ch ? "/api/media/" + d.ch : String(d.c || "");
+    const b64 = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(c);
+    if (b64) return new Response(Uint8Array.from(atob(b64[2]), (y) => y.charCodeAt(0)), { headers: { "content-type": b64[1], "x-content-type-options": "nosniff" } });
+    if (c.startsWith("/api/media/")) return Response.redirect(url.origin + c, 302);
+    return Response.redirect(url.origin + "/icon-512-v5.png", 302);
   }
   if (p === "/push/subscribe" && m === "POST") {
     const e = String((await body(req)).endpoint || "");
@@ -515,7 +525,7 @@ async function route(req, env, url, ctx) {
   if (p === "/items/upsert" && m === "POST") {
     const b = await body(req);
     const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 50);
-    let saved = 0, novo = null;
+    let saved = 0, novo = null, novoId = "";
     for (const r of rows) {
       const kind = String(r.kind || ""), id = String(r.id || "");
       if (!KINDS.has(kind) || !id || id.length > 200 || !validItem(kind, r.data)) continue;
@@ -533,12 +543,12 @@ async function route(req, env, url, ctx) {
         await env.DB.prepare("UPDATE items SET data = ?, updated_at = ? WHERE kind = ? AND id = ?").bind(data, now(), kind, id).run();
       } else {
         await env.DB.prepare("INSERT INTO items(kind,id,data,owner,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(kind, id, data, user.id, now(), now()).run();
-        if (admin && kind === "ut" && !r.data.d) novo = r.data;
+        if (admin && kind === "ut" && !r.data.d) { novo = r.data; novoId = id; }
       }
       saved++;
     }
     if (novo) {
-      await anunciar(env, novo);
+      await anunciar(env, novo, novoId);
       if (ctx) ctx.waitUntil(enviarPendentes(env, url.origin).catch(console.error));
     }
     return json({ ok: true, saved });

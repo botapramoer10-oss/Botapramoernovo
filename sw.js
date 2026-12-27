@@ -1,4 +1,4 @@
-const V = "bpm-v54";
+const V = "bpm-v55";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-v3.png", "icon-512-v3.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -20,10 +20,13 @@ self.addEventListener("fetch", e => {
 // aviso de lançamento
 self.addEventListener("push", e => {
   e.waitUntil(fetch("/api/push/latest", { cache: "no-store" }).then(r => r.json()).catch(() => ({})).then(m =>
-    self.registration.showNotification("Lançamento na Bota pra Moer", {
-      body: m.t ? m.t + (m.a ? " – " + m.a : "") : "Tem música nova no site.",
-      icon: "/icon-192-v5.png", tag: "lancamento", renotify: true
-    })));
+    {
+      const capa = m.id ? "/api/push/capa?id=" + encodeURIComponent(m.id) : "";
+      return self.registration.showNotification("Lançamento na Bota pra Moer", {
+        body: m.t ? m.t + (m.a ? " – " + m.a : "") : "Tem música nova no site.",
+        icon: capa || "/icon-192-v5.png", image: capa || undefined, badge: "/icon-192-v5.png", tag: "lancamento", renotify: true
+      });
+    }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
