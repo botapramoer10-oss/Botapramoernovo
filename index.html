@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
-<head><script>try{if(!localStorage.getItem("bpm_oficial1")){localStorage.setItem("bpm_tema","false");var t=JSON.parse(localStorage.getItem("bpm_tm")||"{}");t.sys=0;t.cor="";t.uf=false;localStorage.setItem("bpm_tm",JSON.stringify(t));localStorage.setItem("bpm_oficial1","1")}}catch(e){}</script>
+<head><script>try{if(!localStorage.getItem("bpm_preto1")){localStorage.setItem("bpm_tema","true");localStorage.setItem("bpm_preto1","1")}}catch(e){}</script>
+<script>try{if(!localStorage.getItem("bpm_oficial1")){var t=JSON.parse(localStorage.getItem("bpm_tm")||"{}");t.sys=0;t.cor="";t.uf=false;localStorage.setItem("bpm_tm",JSON.stringify(t));localStorage.setItem("bpm_oficial1","1")}}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'self'">
 <meta charset="utf-8">
 <title>Equipe Bota pra Moer – Músicas, CDs e Playlists</title>
@@ -634,6 +635,7 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
    <div class="sh"><h2>Em destaque pra você</h2></div>
    <div class="grid" id="feat"></div>
   </section>
+  <section id="verao" aria-label="Verão"><svg class="vlogo" viewBox="0 0 360 150" role="img" aria-label="Verão"><g font-family="'Titan One','Arial Black',sans-serif" font-size="96" stroke-linejoin="round"><g transform="rotate(-3 180 75)"><text x="180" y="100" text-anchor="middle" fill="#06346B" stroke="#06346B" stroke-width="16" transform="translate(0 7)">Verão</text><text x="180" y="100" text-anchor="middle" fill="#06346B" stroke="#06346B" stroke-width="16">Verão</text><text x="180" y="100" text-anchor="middle" fill="#0098D8" stroke="#fff" stroke-width="7" paint-order="stroke">Verão</text></g></g><path d="M70 132q22-14 44 0t44 0t44 0t44 0t44 0" fill="none" stroke="#06346B" stroke-width="7" stroke-linecap="round"/></svg><div id="vlist"></div></section>
   <section id="comS">
    <div class="sh"><h2>Músicas da comunidade</h2><p>Enviadas pela galera</p></div>
    <div class="grid" id="coml"></div>
@@ -663,7 +665,7 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
  </div>
 
  <div class="view" id="v-tops">
-  <div class="chips" id="chips"><button data-a="chip" data-c="all">Geral</button><button data-a="chip" data-c="piseiro">Piseiro</button><button data-a="chip" data-c="forro">Forró</button><button data-a="chip" data-c="arrocha">Arrocha</button><button data-a="chip" data-c="brega">Brega</button><button data-a="chip" data-c="axe">Axé</button><button data-a="chip" data-c="vaquejada">Vaquejada</button><button data-a="chip" data-c="sertanejo">Sertanejo</button><button data-a="chip" data-c="universitario">Universitário</button><button data-a="chip" data-c="modao">Modão</button><button data-a="chip" data-c="pagode">Pagode</button><button data-a="chip" data-c="funk">Funk</button><button data-a="chip" data-c="pedeserra">Forró pé de serra</button><button data-a="chip" data-c="seresta">Seresta</button><button data-a="chip" data-c="bregafunk">Brega funk</button><button data-a="chip" data-c="pagodao">Pagodão</button><button data-a="chip" data-c="gospel">Gospel</button><button data-a="chip" data-c="reggae">Reggae</button><button data-a="chip" data-c="trap">Trap</button><button data-a="chip" data-c="pop">Pop</button></div>
+  <div class="chips" id="chips"><button data-a="chip" data-c="all">Geral</button><button data-a="chip" data-c="verao">☀️ Verão</button><button data-a="chip" data-c="piseiro">Piseiro</button><button data-a="chip" data-c="forro">Forró</button><button data-a="chip" data-c="arrocha">Arrocha</button><button data-a="chip" data-c="brega">Brega</button><button data-a="chip" data-c="axe">Axé</button><button data-a="chip" data-c="vaquejada">Vaquejada</button><button data-a="chip" data-c="sertanejo">Sertanejo</button><button data-a="chip" data-c="universitario">Universitário</button><button data-a="chip" data-c="modao">Modão</button><button data-a="chip" data-c="pagode">Pagode</button><button data-a="chip" data-c="funk">Funk</button><button data-a="chip" data-c="pedeserra">Forró pé de serra</button><button data-a="chip" data-c="seresta">Seresta</button><button data-a="chip" data-c="bregafunk">Brega funk</button><button data-a="chip" data-c="pagodao">Pagodão</button><button data-a="chip" data-c="gospel">Gospel</button><button data-a="chip" data-c="reggae">Reggae</button><button data-a="chip" data-c="trap">Trap</button><button data-a="chip" data-c="pop">Pop</button></div>
   <div class="panel">
    <div class="sh"><h2 id="tt">Top Geral</h2><p>As mais ouvidas no site</p></div>
    <div class="tl" id="chart"></div>
@@ -714,7 +716,8 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
    <div class="xv">
     
     <div class="xw">
-     <div id="envbs"><button type="button" class="xb" data-envb="cd" aria-expanded="false">Enviar CD</button><button type="button" class="xb" data-envb="cds" aria-expanded="false">Enviar vários CDs</button><button type="button" class="xb" data-envb="mus" aria-expanded="false">Enviar música</button><button type="button" class="xb" data-envb="pod" aria-expanded="false">Enviar episódio de podcast</button></div>
+     <div id="envhero"><span class="envup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></span><h2>Novo lançamento</h2><button type="button" id="envadd" aria-expanded="false" aria-controls="envbs">Adicionar músicas</button></div>
+     <div id="envbs" hidden><button type="button" class="xb" data-envb="cd" aria-expanded="false">Enviar CD</button><button type="button" class="xb" data-envb="cds" aria-expanded="false">Enviar vários CDs</button><button type="button" class="xb" data-envb="mus" aria-expanded="false">Enviar música</button><button type="button" class="xb" data-envb="pod" aria-expanded="false">Enviar episódio de podcast</button></div>
      <form class="xc envp" data-env="cd" id="cdf" autocomplete="off">
       <h3>Enviar CD</h3>
       <label for="cdn">Nome do CD</label><input id="cdn" required maxlength="80">
@@ -765,6 +768,9 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
       <p id="upM" class="xm" role="status"></p>
      </form>
      <div class="xc envp" data-env="pod"><h3>Meus episódios enviados</h3><div id="upMine"></div></div>
+     <div id="envinfo"><ul><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><div><small>Formatos aceitos</small><b>MP3, M4A, OGG, WAV, ZIP ou RAR</b></div></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><div><small>CD em ZIP ou RAR</small><b>Todas as faixas em um só arquivo</b></div></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18M12 20v-8M9 15l3-3 3 3"/></svg></i><div><small>Tamanho máximo</small><b>24 MB por música</b></div></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></i><div><small>Imagem de capa</small><b>Quadrada, 500×500 ou maior</b></div></li></ul>
+      <details><summary>Como preparar seus arquivos</summary><ol><li>Dê a cada arquivo o nome da música.</li><li>Numere as faixas (01, 02, 03…) para manter a ordem do CD.</li><li>Para enviar um CD, junte as faixas em um ZIP ou RAR, ou selecione todas de uma vez.</li><li>Escolha a capa separadamente, no campo “Capa do CD”.</li></ol></details>
+      <div class="envdir"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Direitos autorais</h3><p>Você deve possuir os direitos do conteúdo enviado. Envios sem autorização podem ser removidos.</p></div></div>
     </div>
    </div>
   </div>
@@ -772,7 +778,8 @@ html[data-theme=dark] body .tr .ttl,html[data-theme=dark] body .tr .art,html[dat
   <div class="view" id="v-adm">
    <div class="xv">
     <div class="sh"><h2>Área do administrador</h2></div>
-    <div id="bnadm"><h3>Capa grande destacada</h3><img id="bnprev" alt="Capa atual"><label class="bnb">Trocar foto<input id="bnfile" type="file" accept="image/*" hidden></label><label>CD que abre ao tocar<select id="bncd"></select></label></div>
+    <button type="button" class="mini" id="bnabre" aria-controls="bnadm" aria-expanded="false" style="margin:0 0 14px">Capas grandes</button>
+    <div id="bnadm" hidden></div>
     <div class="xw">
      <div class="xt" id="atabs"></div>
      <div class="xc">
@@ -894,7 +901,7 @@ var TM=(function(){
  if(st.uf===null)st.uf=!!st.foto;
  function salva(){try{localStorage.setItem("bpm_tm",JSON.stringify(st));return true}catch(e){return false}}
  function mix(a,b,p){var f=function(h,i){return parseInt(h.substr(1+i*2,2),16)};return "#"+[0,1,2].map(function(i){return ("0"+Math.round(f(a,i)*p+f(b,i)*(1-p)).toString(16)).slice(-2)}).join("")}
- function escuro(){try{if(st.sys)return matchMedia("(prefers-color-scheme: dark)").matches;var v=localStorage.getItem("bpm_tema");return v===null?false:JSON.parse(v)}catch(e){return false}}
+ function escuro(){try{if(st.sys)return matchMedia("(prefers-color-scheme: dark)").matches;var v=localStorage.getItem("bpm_tema");return v===null?true:JSON.parse(v)}catch(e){return true}}
  var K=["--bg","--card","--tx","--tx2","--h1","--btn","--acc","--bar"];
  function ap(){var dk=escuro(),foto=st.uf&&st.foto,c=foto?st.fc:st.cor;
   K.forEach(function(k){R.style.removeProperty(k)});
@@ -999,7 +1006,7 @@ function capa(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=functi
  function mk(sz,q,ty){var c=document.createElement("canvas");c.width=c.height=sz;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,sz,sz);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,m,m,0,0,sz,sz);return c}
  var big=Math.min(m,1400),cb2=mk(big,.92),th=mk(Math.min(m,220),.8).toDataURL("image/jpeg",.8);
  cb2.toBlob(function(b){cb({b:b,t:th})},"image/jpeg",.92)};im.onerror=function(){URL.revokeObjectURL(u);cb(null)};im.src=u}
-function theme(){var u=me?U():null,d=TM.sys()?matchMedia("(prefers-color-scheme: dark)").matches:ld("bpm_tema",false);document.documentElement.dataset.theme=d?"dark":"light";TM.ap();document.querySelector('meta[name="theme-color"]').content=document.documentElement.style.getPropertyValue("--bg")||(d?"#000000":"#ffffff");document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:0]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg").title=tx;$("tg2").textContent=tx;tb()}
+function theme(){var u=me?U():null,d=TM.sys()?matchMedia("(prefers-color-scheme: dark)").matches:ld("bpm_tema",true);document.documentElement.dataset.theme=d?"dark":"light";TM.ap();document.querySelector('meta[name="theme-color"]').content=document.documentElement.style.getPropertyValue("--bg")||(d?"#000000":"#ffffff");document.documentElement.style.fontSize=FS[u&&u.fs!=null?u.fs:0]+"%";var ic=d?"☀":"☾",tx=d?"Modo claro":"Modo escuro";$("tg").innerHTML='<span aria-hidden="true">'+ic+'</span><span class="tlb"> '+tx+'</span>';$("tg").setAttribute("aria-label",tx);$("tg").title=tx;$("tg2").textContent=tx;tb()}
 function togg(){var d=document.documentElement.dataset.theme!="dark";TM.fix();if(me){U().dark=d;save()}sv("bpm_tema",d);$("kd").checked=d;theme()}
 function gerr(t){$("ge").textContent=t}
 function gtab(i){$("fs").hidden=i!=0;$("fl").hidden=i!=1;$("gtit").textContent=i?"Entrar na Equipe Bota pra Moer":"Criar conta na Equipe Bota pra Moer";$("gs").textContent=i?"Bem-vindo de volta":"Crie seu perfil";$("gf").innerHTML=i?'Não possui conta? <button class="lk" data-a="gtab" data-i="0">Criar conta</button>':'Já possui conta? <button class="lk" data-a="gtab" data-i="1">Entrar</button>';gerr("")}
@@ -1245,7 +1252,7 @@ $("panel").addEventListener("keydown",function(e){if(e.key!="Tab")return;var f=[
 function pm(t,ok){var e=$("pm");e.textContent=t;e.className="err"+(ok?" ok":"")}
 function pt(t){var N={perfil:"Informações pessoais",email:"Trocar e-mail",senha:"Trocar senha",acess:"Acessibilidade"};$("ptit").textContent=N[t];$("ptabs").hidden=t=="acess";pm("");var u=U();
 [].forEach.call(document.querySelectorAll("#panel [data-t]"),function(e){if(e.tagName=="BUTTON")e.classList.toggle("on",e.dataset.t==t);else e.hidden=e.dataset.t!=t});
-$("pnm").value=u.name;$("pus").value="@"+me;$("pprev").innerHTML=av(u);$("pem").placeholder=u.email;$("kd").checked=ld("bpm_tema",false);[].forEach.call(document.querySelectorAll("#sz button"),function(b,k){var s=k==(u.fs!=null?u.fs:0);b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});pphoto=null;[].forEach.call(document.querySelectorAll("#ptabs button"),function(b){b.setAttribute("aria-pressed",b.dataset.t==t)})}
+$("pnm").value=u.name;$("pus").value="@"+me;$("pprev").innerHTML=av(u);$("pem").placeholder=u.email;$("kd").checked=ld("bpm_tema",true);[].forEach.call(document.querySelectorAll("#sz button"),function(b,k){var s=k==(u.fs!=null?u.fs:0);b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});pphoto=null;[].forEach.call(document.querySelectorAll("#ptabs button"),function(b){b.setAttribute("aria-pressed",b.dataset.t==t)})}
 var pphoto=null;
 document.addEventListener("click",function(e){if(!e.target.closest("#mw"))$("dd").classList.remove("open");var nv=e.target.closest("[data-h]");if(nv){e.preventDefault();var hh=nv.dataset.h;if(hh=="lancamentos"&&nv.classList.contains("lg")&&isAdm())hh="admin";go(hh);try{location.hash=hh}catch(x){}return}var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,i=+b.dataset.i,l=sel&&lst(sel);
 if(a=="gtab")gtab(i);
@@ -1275,7 +1282,7 @@ else if(a=="xatab"&&isAdm()){atab=b.dataset.t;rsMsg="";xarm=null;$("aq").value="
 else if(a=="xacd"&&isAdm()){var ck2=pkey(i),dl=HID.cd=HID.cd||[],ix=dl.indexOf(ck2);if(ix>-1)dl.splice(ix,1);else dl.push(ck2);ssv();rAdm();rCdDest()}
 else if(a=="xafeat"&&isAdm()){var fx=FE.indexOf(i);if(fx>-1)FE.splice(fx,1);else FE.push(i);ssv();rAdm();rFeat()}
 else if(a=="xaver"&&isAdm()){var vn=b.dataset.n;if(isVer(vn))VER=VER.filter(function(x){return x.toLowerCase()!=vn.toLowerCase()});else VER.push(vn);sv("bpm_ver",VER);R();rAdm()}
-else if(a=="xarest"&&isAdm()){HID={m:{},p:{},s:{},f:{},e:HID.e||{},b:HID.b||{},cd:HID.cd||[]};hideDemo();ssv();xarm=null;R();toast("Itens restaurados")}
+else if(a=="xarest"&&isAdm()){HID={m:{},p:{},s:{},f:{},e:HID.e||{},b:HID.b||{},car:HID.car||{},cd:HID.cd||[]};hideDemo();ssv();xarm=null;R();toast("Itens restaurados")}
 else if(a=="xadel"){var dk=b.dataset.k,dt=dk[0],di=dk.slice(1);if(dt!="e"&&dt!="q"&&!isAdm())return;if(xarm!=dk){xarm=dk;if(dt=="e"||dt=="q")rEnv();else rAdm();return}xarm=null;
 if(dt=="c"){var fx=cdFaixas(+di),tocando=fx.indexOf(cur)>-1;fx.forEach(tirarFaixa);regCDs();if(tocando)play0();toast("CD apagado")}
 else if(dt=="m"){var mi=+di;if(ku(mi)>=0){var mu=UT[ku(mi)];mdel(mu.md);if(mu.ch)mdel({key:mu.ch});mu.d=1;mu.c="";UD[mi]=1}else HID.m[mi]=1;FE=FE.filter(function(x){return x!=mi});if(cur==mi)play0()}
@@ -2014,7 +2021,7 @@ async function capaArquivo(o,campo){var d=o&&o[campo];if(typeof d!="string"||d.i
  var p=d.indexOf(","),tipo=d.slice(5,d.indexOf(";")),bin=atob(d.slice(p+1)),a=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  var nome="cv"+hsh(d)+"-"+d.length,r=await fetch("/api/media/"+nome,{method:"PUT",credentials:"same-origin",headers:{"x-bpm":"1","content-type":tipo},body:new Blob([a],{type:tipo})});
  if(!r.ok)throw new Error("Erro "+r.status);o[campo]="/api/media/"+nome}
-async function capasParaArquivos(h){var e=h&&h.e||{},k;if(h&&h.b)await capaArquivo(h.b,"img");for(k in e.c||{})await capaArquivo(e.c[k],"c");for(k in e.m||{})await capaArquivo(e.m[k],"c")}
+async function capasParaArquivos(h){var e=h&&h.e||{},k;if(h&&h.b)await capaArquivo(h.b,"img");for(k in h&&h.car||{})await capaArquivo(h.car[k],"img");for(k in e.c||{})await capaArquivo(e.c[k],"c");for(k in e.m||{})await capaArquivo(e.m[k],"c")}
 async function flushPush(){pushing=true;
  try{for(var k in PQ){var v=PQ[k];delete PQ[k];var sp=SY[k];
   if(sp.doc){if(sess()&&isAdm()){try{if(sp.doc=="hid"){await capasParaArquivos(v);guarda(k,v)}await api("/docs",{body:{key:sp.doc,data:v}})}catch(e){console.warn("doc:",e.message);toast("Não salvou no servidor: "+e.message+". Envie a capa de novo.",8000)}}continue}
@@ -2197,9 +2204,22 @@ function rCd(){var i=CDX.i;if(!T[i]||!alive(i)){_go("lancamentos");return}
  +'<div class="cdst"><div><b id="cdnd">'+nf(tr.reduce(function(n,k){return n+((CP&&CP.g&&CP.g["D"+pkey(k)])||0)},0))+'</b><small>Downloads</small></div><div><b id="cdnp">'+nf(tr.reduce(function(n,k){return n+nPlays(k)},0))+'</b><small>Plays</small></div><div><b id="cdmb">—</b><small>MB</small></div></div>'
  +'<div class="cdsh"><button style="background:#D90000" data-bc="play" aria-label="Tocar CD"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button style="background:#25D366" data-bc="sh" data-w="wa" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button><button style="background:#1877F2" data-bc="sh" data-w="fb" aria-label="Facebook"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M14 8.5V6.9c0-.8.2-1.3 1.3-1.3H17V2.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v1.9H8v3.4h2.6V21h3.4v-9.1h2.4l.4-3.4H14Z"/></svg></button><button style="background:#000" data-bc="sh" data-w="x" aria-label="X"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></button><button style="background:#D90000" data-bc="sh" data-w="cp" aria-label="Copiar link"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></button><button type="button" style="background:#D90000" data-bc="zip" aria-label="Baixar CD completo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div></div>'
  +'<section><div class="sh"><h2>Músicas do CD</h2></div><div class="cdl">'+tr.map(function(k,n){return '<div class="cr"><span class="cn">'+String(n+1).padStart(2,"0")+'.</span><button class="sr-m" data-bc="tk" data-i="'+k+'"><span class="sr-t"><b>'+esc(T[k][0])+'</b><small>'+esc(T[k][1])+'</small></span></button><button class="sr-b" data-a="rcadd" data-i="'+k+'" aria-label="Adicionar à playlist">'+ICP+'</button><button class="sr-b" data-mn="'+k+'" aria-label="Mais opções">⋮</button></div>'}).join("")+'</div></section>'
- +(rec.length?'<section><div class="sh"><h2>Recomendados</h2><button class="lk" data-h="tops">Ver todos</button></div><div class="grid">'+rec.map(function(x){return '<button class="cd" data-bc="open" data-i="'+x[0]+'" data-t="'+esc(x[1])+'"><div class="cv">'+art(x[0])+'</div><b>'+esc(x[1])+'</b><small>'+esc(T[x[0]][4])+' – '+(GN[T[x[0]][2]]||"")+'</small></button>'}).join("")+'</div></section>':'');cdTam(tr,i)}
+ +(rec.length?'<section><div class="sh"><h2>Recomendados</h2><button class="lk" data-h="tops">Ver todos</button></div><div class="grid">'+rec.map(function(x){return '<button class="cd" data-bc="open" data-i="'+x[0]+'" data-t="'+esc(x[1])+'"><div class="cv">'+art(x[0])+'</div><b>'+esc(x[1])+'</b><small>'+esc(T[x[0]][4])+' – '+(GN[T[x[0]][2]]||"")+'</small></button>'}).join("")+'</div></section>':'');cdTam(tr,i);capaArq(i)}
+/* deixa a capa pronta como arquivo, para ir junto na mensagem */
+var CAPAS={};
+function capaArq(i){var src=T[i]&&T[i][6];if(!src){var d=document.createElement("template");d.innerHTML=art(i);var im=d.content.querySelector("img");src=im&&im.getAttribute("src")}
+ if(!src)return null;var c=CAPAS[src];if(c)return c;c=CAPAS[src]={f:null};
+ c.p=fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(b.type.indexOf("image/")!==0)throw 0;return createImageBitmap(b)}).then(function(bm){var k=Math.min(1,900/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
+  return new Promise(function(ok){cv.toBlob(ok,"image/jpeg",.88)})}).then(function(j){c.f=new File([j],"capa-cd.jpg",{type:"image/jpeg"});return c.f}).catch(function(){delete CAPAS[src];return null});
+ return c}
 function shr(w,k){var url=location.origin+"/?m="+encodeURIComponent(pkey(k!=null?k:CDX.i)),txt=k!=null?"Ouça “"+T[k][0]+"” – "+T[k][1]+" na Bota pra Moer":"Ouça “"+CDX.t+"” – "+T[CDX.i][4]+" na Bota pra Moer";
  var e=encodeURIComponent;
+ /* WhatsApp e outros apps: manda a capa junto com o texto e o link */
+ if((w=="wa"||w=="tk")&&navigator.canShare){var c=capaArq(k!=null?k:CDX.i);if(c){var manda=function(a){
+    var d={files:[a],text:txt+" "+url};if(a&&navigator.canShare(d)){navigator.share(d).catch(function(x){if(x&&x.name!="AbortError")abre()})}else abre()},
+   abre=function(){window.open("https://wa.me/?text="+e(txt+" "+url),"_blank","noopener")};
+   if(c.f){manda(c.f);return}
+   toast("Preparando a capa…");c.p.then(manda);return}}
  if(w=="wa")window.open("https://wa.me/?text="+e(txt+" "+url),"_blank","noopener");
  else if(w=="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+e(url),"_blank","noopener");
  else if(w=="x")window.open("https://twitter.com/intent/tweet?text="+e(txt)+"&url="+e(url),"_blank","noopener");
@@ -3821,5 +3841,206 @@ html[data-theme=light] body #v-feed#v-feed .fbp.dest{border-color:#D90000}
 @media(max-width:760px){html[data-theme] body #v-feed#v-feed .panel{padding:6px 12px 24px;margin:0 -14px}}
 </style>
 <script>document.addEventListener("click",function(e){if(!e.target.closest("[data-fvz]"))return;var t=document.getElementById("fct");t.scrollIntoView({block:"center"});t.focus()},true);</script>
+<style id="enviar-novo">/* tela Enviar: destaque "Novo lançamento" + informações */
+html[data-theme] body #v-env#v-env #envbs[hidden]{display:none!important}
+html[data-theme] body #v-env#v-env #envbs#envbs>button{-webkit-tap-highlight-color:transparent;outline:none!important;border:1px solid rgba(128,128,128,.25)!important;box-shadow:none!important}
+html[data-theme] body #v-env#v-env #envbs#envbs>button:focus-visible{border-color:#D90000!important}
+html[data-theme] body #v-env#v-env #envadd{-webkit-tap-highlight-color:transparent}
+html[data-theme] body #v-env#v-env #envadd:focus:not(:focus-visible){outline:none}
+html[data-theme] body #v-env#v-env #envhero{position:relative;overflow:hidden;text-align:center;padding:22px 18px 18px;border-radius:24px;background:linear-gradient(135deg,#B00000,#D90000 55%,#F02222);color:#fff}
+html[data-theme] body #v-env#v-env #envhero::before,html[data-theme] body #v-env#v-env #envhero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+html[data-theme] body #v-env#v-env #envhero::before{width:150px;height:150px;right:-30px;top:-40px}
+html[data-theme] body #v-env#v-env #envhero::after{width:110px;height:110px;left:22px;bottom:-20px}
+html[data-theme] body #v-env#v-env .envup{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.18)}
+html[data-theme] body #v-env#v-env .envup svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] body #v-env#v-env #envhero h2{display:block!important;position:relative;margin:18px 0 16px;font-size:1.75rem;font-weight:800;color:#fff!important}
+html[data-theme] body #v-env#v-env #envadd{position:relative;z-index:1;width:100%;min-height:50px;border:0;border-radius:12px;background:#fff;color:#C40000;font:800 1rem Rubik,system-ui,sans-serif;cursor:pointer}
+html[data-theme] body #v-env#v-env #envinfo{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+html[data-theme] body #v-env#v-env #envinfo ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+html[data-theme] body #v-env#v-env #envinfo li,html[data-theme] body #v-env#v-env #envinfo details{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;border:1px solid rgba(128,128,128,.25);background:var(--card)}
+html[data-theme] body #v-env#v-env #envinfo li>i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:rgba(217,0,0,.14)}
+html[data-theme] body #v-env#v-env #envinfo svg{width:22px;height:22px;flex:none;fill:none;stroke:#D90000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] body #v-env#v-env #envinfo small{display:block;font-size:.85rem;opacity:.65}
+html[data-theme] body #v-env#v-env #envinfo b{display:block;font-size:.95rem;font-weight:600}
+html[data-theme] body #v-env#v-env #envinfo details{display:block;border-color:rgba(217,0,0,.55);background:rgba(217,0,0,.08)}
+html[data-theme] body #v-env#v-env #envinfo summary{cursor:pointer;text-align:center;font-weight:700;list-style:none;padding:2px}
+html[data-theme] body #v-env#v-env #envinfo summary::-webkit-details-marker{display:none}
+html[data-theme] body #v-env#v-env #envinfo summary::before{content:"ⓘ";color:#D90000;margin-right:8px}
+html[data-theme] body #v-env#v-env #envinfo details ol{margin:12px 0 2px;padding-left:20px;display:grid;gap:8px;font-size:.9rem;line-height:1.4}
+html[data-theme] body #v-env#v-env .envdir{padding:14px 16px;border-radius:18px;border:1px solid #8a6500;background:rgba(255,196,0,.1)}
+html[data-theme] body #v-env#v-env .envdir h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1rem}
+html[data-theme] body #v-env#v-env .envdir svg{stroke:#c58f00}
+html[data-theme] body #v-env#v-env .envdir p{margin:0;font-size:.9rem;line-height:1.45}
+/* versão sóbria */
+html[data-theme] body #v-env#v-env #envhero{text-align:left;padding:18px;border-radius:14px;background:var(--card);border:1px solid rgba(128,128,128,.22);color:inherit}
+html[data-theme] body #v-env#v-env #envhero::before,html[data-theme] body #v-env#v-env #envhero::after,html[data-theme] body #v-env#v-env .envup{display:none}
+html[data-theme] body #v-env#v-env #envhero h2{margin:0 0 14px;font:700 1.2rem Rubik,system-ui,sans-serif!important;color:var(--tx,var(--h1))!important}
+html[data-theme] body #v-env#v-env #envadd{min-height:46px;border-radius:10px;background:#D90000;color:#fff;font-weight:600}
+html[data-theme] body #v-env#v-env #envbs#envbs>button{padding:12px 14px;border-radius:12px;font-weight:600;font-size:1rem;grid-template-columns:36px 1fr 14px}
+html[data-theme] body #v-env#v-env #envbs#envbs>button::before{width:36px;height:36px;border-radius:8px;background-size:20px}
+html[data-theme] body #v-env#v-env #envbs#envbs>button::after{font-weight:400;font-size:.82rem}
+html[data-theme] body #v-env#v-env #envbs#envbs>button[aria-expanded=true]{border-color:#D90000!important}
+html[data-theme] body #v-env#v-env #envinfo{gap:10px}
+html[data-theme] body #v-env#v-env #envinfo ul{gap:0;border:1px solid rgba(128,128,128,.22);border-radius:14px;background:var(--card);overflow:hidden}
+html[data-theme] body #v-env#v-env #envinfo li{border:0;border-radius:0;background:none;padding:12px 16px;gap:14px}
+html[data-theme] body #v-env#v-env #envinfo li+li{border-top:1px solid rgba(128,128,128,.18)}
+html[data-theme] body #v-env#v-env #envinfo li>i{width:22px;height:22px;background:none}
+html[data-theme] body #v-env#v-env #envinfo li>i svg{stroke:currentColor;opacity:.6}
+html[data-theme] body #v-env#v-env #envinfo small{font-size:.8rem}
+html[data-theme] body #v-env#v-env #envinfo b{font:500 .92rem Rubik,system-ui,sans-serif}
+html[data-theme] body #v-env#v-env #envinfo details,html[data-theme] body #v-env#v-env .envdir{border:1px solid rgba(128,128,128,.22);border-radius:14px;background:var(--card);padding:14px 16px}
+html[data-theme] body #v-env#v-env #envinfo summary{text-align:left;font-weight:500;display:flex;justify-content:space-between}
+html[data-theme] body #v-env#v-env #envinfo summary::before{content:none}
+html[data-theme] body #v-env#v-env #envinfo summary::after{content:"›";opacity:.6;font-size:1.2rem;line-height:1}
+html[data-theme] body #v-env#v-env #envinfo details[open] summary::after{transform:rotate(90deg)}
+html[data-theme] body #v-env#v-env .envdir{background:none}
+html[data-theme] body #v-env#v-env .envdir h3{margin:0 0 4px;font:600 .9rem Rubik,system-ui,sans-serif!important}
+html[data-theme] body #v-env#v-env .envdir svg{display:none}
+html[data-theme] body #v-env#v-env .envdir p{font-size:.82rem;opacity:.65}
+html[data-theme=light] body #v-env#v-env #envinfo :is(small,b,summary,p){color:#444}
+html[data-theme] body>header#top-x,html[data-theme] body>header{background:var(--bg)!important}
+</style>
+<script>document.getElementById("envadd").addEventListener("click",function(){var l=document.getElementById("envbs"),abrir=l.hidden;l.hidden=!abrir;this.setAttribute("aria-expanded",String(abrir));
+if(abrir)l.scrollIntoView({behavior:"smooth",block:"nearest"});else{[].forEach.call(l.children,function(x){x.setAttribute("aria-expanded","false")});document.querySelectorAll("#v-env .envp").forEach(function(p){p.classList.remove("on")})}});</script>
+<style id="verao-css">/* seção de verão na página principal */
+html[data-theme] body #v-lanc#v-lanc #verao{background:#FFD21F;border-radius:18px;padding:14px 12px 12px;margin:18px 0;text-align:center}
+html[data-theme] body #v-lanc#v-lanc #verao[hidden]{display:none}
+html[data-theme] body #v-lanc#v-lanc #verao .vlogo{display:block;width:100%;max-width:84px;margin:0 0 8px}
+html[data-theme] body #v-lanc#v-lanc #verao #vtit{display:block!important;margin:2px 0 10px;font:400 1.1rem 'Titan One','Arial Black',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#06346B!important}
+html[data-theme] body #v-lanc#v-lanc #verao #vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:600px){html[data-theme] body #v-lanc#v-lanc #verao #vlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html[data-theme] body #v-lanc#v-lanc #verao button{display:block;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html[data-theme] body #v-lanc#v-lanc #verao button span{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#06346B;color:#fff;display:grid;place-items:center;font-size:2rem}
+html[data-theme] body #v-lanc#v-lanc #verao button span img{width:100%;height:100%;object-fit:cover}
+html[data-theme] body #v-lanc#v-lanc #verao button b,html[data-theme] body #v-lanc#v-lanc #verao button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] body #v-lanc#v-lanc #verao button b{margin-top:7px;font-size:.88rem;color:#06346B}
+html[data-theme] body #v-lanc#v-lanc #verao button small{font-size:.76rem;color:#3d4a63}
+html[data-theme] body>header.enc.rol{background:linear-gradient(var(--bg) 62px,transparent 62px) no-repeat!important;border-width:0!important;box-shadow:none!important}
+</style>
+<script>
+/* Estourados: as 6 mais tocadas; em empate, destaques da equipe e depois as mais novas */
+function rVerao(){var l=TI().sort(function(a,b){return (nPlays(b)-nPlays(a))||((FE.indexOf(b)>-1)-(FE.indexOf(a)>-1))||(b-a)}),vistos={},sec=document.getElementById("verao");
+l=l.filter(function(i){var k=T[i][4]||T[i][1];if(vistos[k]||!T[i][6])return false;return vistos[k]=1}).slice(0,6);
+sec.hidden=!l.length;document.getElementById("vlist").innerHTML=l.map(function(i){return '<button type="button" data-a="play" data-i="'+i+'" aria-label="Tocar '+esc(T[i][0])+'"><span>'+art(i)+'</span><b>'+esc(T[i][0])+'</b><small>'+esc(T[i][1])+'</small></button>'}).join("")}
+(function(){var base=rFeat;rFeat=function(){base.apply(this,arguments);rVerao()};rVerao()})();
+</script>
+<style id="top-verao-css">/* Top Verão: igual aos outros tops, só com a logo */
+#tvlogo{display:none}
+html[data-theme] body #v-tops#v-tops.tverao #tvlogo{display:block;width:84px;margin:0 0 10px}
+html[data-theme] body #v-tops#v-tops.tverao .panel{background:#FFD21F!important}
+</style>
+<script>
+/* Top Verão: músicas com "verão" no nome da faixa, do CD ou do artista; as mais tocadas primeiro,
+   e em empate alterna entre os CDs para a lista não ficar com um só */
+(function(){
+function tem(x){return /ver[aã]o/i.test(String(x||""))}
+function topVerao(){var cd={};covs().forEach(function(c){cdFaixas(c[4]).forEach(function(i){cd[i]={id:c[4],v:tem(c[1])}})});
+var vez={},l=TI().filter(function(i){return tem(T[i][0])||tem(T[i][1])||(cd[i]&&cd[i].v)}).map(function(i){var k=cd[i]?cd[i].id:"m"+i;vez[k]=(vez[k]||0)+1;return {i:i,n:nPlays(i)||0,v:vez[k]}});
+return l.sort(function(a,b){return b.n-a.n||a.v-b.v||b.i-a.i}).slice(0,10).map(function(x){return x.i})}
+var base=rTops;rTops=function(){base.apply(this,arguments);
+var view=document.getElementById("v-tops"),ch=document.getElementById("chart"),lg=document.getElementById("tvlogo"),orig=document.querySelector("#verao .vlogo");
+view.classList.toggle("tverao",chip=="verao");
+if(!lg&&orig){lg=orig.cloneNode(true);lg.id="tvlogo";ch.parentNode.insertBefore(lg,ch)}
+if(chip!="verao")return;var L=topVerao();
+document.getElementById("tt").textContent="Top Verão";
+document.getElementById("chart").innerHTML=L.length?L.map(function(i,k){return row(i,k)}).join(""):'<p style="padding:14px 4px">Ainda não há músicas de verão.</p>'};
+rTops()})();
+</script>
+<style id="capas-quadradas">/* capas com cantos mais retos */
+html[data-theme] body :is(.cv,.cv img,.cdc,.cdc img,#cdplaybox,#cdplaybox>img,#hero,#hero img,#npcv,#npcv img,#npart,#npart img,.gp,.gp img),
+html[data-theme] body main :is(button.cd,button.rc,#recs img,#recs .rcc>img,#artv .rcc img,#gpls .gp){border-radius:8px!important}
+html[data-theme] body :is(.cvs,.cvs img,#pc,#pc img,.sr-c,.sr-c img,.pkc,.pkc img,#vlist button>span,#vlist button>span img,.xpl img,.xr img){border-radius:6px!important}
+html[data-theme] body main#inicio#inicio :is(#chart,#fdl,#v-tops) .tr .cvs,html[data-theme] body main#inicio#inicio :is(#chart,#fdl,#v-tops) .tr .cvs img{border-radius:6px!important}
+html[data-theme] body main#inicio#inicio :is(.cd .cv,.cd .cv img){border-radius:8px!important}
+html[data-theme] body #player#player #pc#pc,html[data-theme] body #player#player #pc#pc img{border-radius:6px!important}
+</style>
+<style id="carro-css">/* capa grande em carrossel: 5 capas, cada uma toca uma música */
+#carro{margin:0 0 16px}
+#ctrack{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px}
+#ctrack::-webkit-scrollbar{display:none}
+html[data-theme] body #carro#carro #ctrack>button{flex:0 0 100%;width:100%!important;aspect-ratio:9/5;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;overflow:hidden;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html[data-theme] body #carro#carro #hero>img{width:100%!important;height:100%!important;object-fit:cover;display:block}
+#carro .cfundo{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.45)}
+html[data-theme] body #carro#carro .ccapa{position:absolute;left:14px;top:14px;height:calc(100% - 28px);aspect-ratio:1;object-fit:cover;border-radius:6px!important}
+#carro .ctx{position:absolute;left:calc(55.6% + 8px);right:12px;top:50%;transform:translateY(-50%);text-align:left;color:#fff}
+#carro .ctx b,#carro .ctx small{display:block;color:#fff!important;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#carro .ctx b{font:700 1rem/1.25 Rubik,system-ui,sans-serif}
+#carro .ctx small{margin-top:4px;font-size:.8rem;opacity:.75;-webkit-line-clamp:1}
+#carro .ctoda{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cadm{margin:0 0 18px;display:grid;gap:8px}.cadm>img{width:100%;max-width:320px;aspect-ratio:9/5;object-fit:cover;border-radius:8px}.cadm select{width:100%;max-width:100%}
+html body #bnadm,html body #bnadm :is(b,p,label,select,button){font-size:.8rem!important;line-height:1.35}
+html body #bnadm h3{font-size:.95rem!important}html body #bnabre{font-size:.8rem!important}
+@media(min-width:900px){html[data-theme] body #carro#carro{max-width:720px;margin:12px auto 16px}
+html[data-theme] body #carro#carro #ctrack>button{flex:0 0 100%!important;width:100%!important;max-width:none!important;min-width:0!important;height:400px!important;max-height:400px!important;aspect-ratio:auto}}
+@media(min-width:900px){html body #v-adm #bnadm:not([hidden]),html body #bnadm:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px;align-items:start}
+html body #bnadm>h3{grid-column:1/-1;margin:0}}
+#cdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#cdots i{width:7px;height:7px;border-radius:99px;background:rgba(128,128,128,.45);transition:width .2s}
+#cdots i.on{width:18px;background:#D90000}
+</style>
+<script>
+(function(){
+var hero=document.getElementById("hero");if(!hero)return;
+var box=document.createElement("div");box.id="carro";box.innerHTML='<div id="ctrack"></div><div id="cdots" aria-hidden="true"></div>';
+hero.parentNode.insertBefore(box,hero);var tr=box.firstChild,dots=box.lastChild,assin="",parou=0;tr.appendChild(hero);
+/* capas 2 a 5: destaques da equipe e depois as mais tocadas, um artista por capa */
+function escolhe(n){var usados={},h=hero.dataset.i;if(h!=null&&T[h])usados[T[h][4]||T[h][1]]=1;
+ var l=TI().filter(function(i){return T[i][6]}).sort(function(a,b){return ((FE.indexOf(b)>-1)-(FE.indexOf(a)>-1))||(nPlays(b)-nPlays(a))||(b-a)}),o=[],i,k;
+ for(i=0;i<l.length&&o.length<(n||4);i++){k=T[l[i]][4]||T[l[i]][1];if(!usados[k]){usados[k]=1;o.push(l[i])}}return o}
+function marca(){var n=Math.round(tr.scrollLeft/(tr.clientWidth+10));[].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k==n)})}
+function cfg(k){return (HID.car&&HID.car[k])||{}}
+function alvo(k){var t=cfg(k).t;if(!t&&k==0&&HID.b&&HID.b.cd)t="cd:"+HID.b.cd;return t&&t.indexOf("cd:")==0?t:""}
+/* transforma a escolha do administrador na lista de músicas */
+function fila(t){if(!t)return [];var p=t.indexOf(":"),tp=t.slice(0,p),v=t.slice(p+1);
+ if(tp=="pl")return TI().filter(function(i){return !v||T[i][2]==v});
+ if(tp=="m")return TI().filter(function(i){return String(pkey(i))==v});
+ var c=COV.find(function(x){return String(pkey(x[4]))==v&&alive(x[4])});return c?cdFaixas(c[4]):[]}
+function monta(){rCar();var auto=escolhe(),img0=cfg(0).img||(HID.b&&HID.b.img)||BNDEF,h0=hero.firstElementChild;
+ if(h0.getAttribute("src")!=img0)h0.src=img0;
+ var sl=[1,2,3,4].map(function(k){var q=fila(alvo(k)),i=q.length?q[0]:auto[k-1];return {k:k,i:i,img:cfg(k).img||""}}).filter(function(x){return x.img||x.i!=null});
+ var a=JSON.stringify(sl.map(function(x){return [x.k,x.i,x.img.length,x.img.slice(-24),x.i!=null&&(T[x.i][6]||"").length]}));
+ if(a==assin)return;assin=a;
+ while(tr.children.length>1)tr.removeChild(tr.lastChild);
+ sl.forEach(function(x){var b=document.createElement("button"),n=x.i!=null?T[x.i][0]:"Capa "+(x.k+1);b.type="button";b.dataset.k=x.k;if(x.i!=null)b.dataset.toca=x.i;b.setAttribute("aria-label","Tocar "+n);
+  if(x.img)b.innerHTML='<img class="ctoda" src="'+esc(x.img)+'" alt="">';
+  else{var u=esc(T[x.i][6]||BNDEF);b.innerHTML='<img class="cfundo" src="'+u+'" alt=""><img class="ccapa" src="'+u+'" alt=""><span class="ctx"><b>'+esc(n)+'</b><small>'+esc(T[x.i][1])+'</small></span>'}
+  tr.appendChild(b)});
+ dots.innerHTML=new Array(tr.children.length+1).join("<i></i>");tr.scrollLeft=0;marca()}
+/* painel do administrador: foto e destino de cada capa */
+function opc(v,n,sel){return '<option value="'+esc(v)+'"'+(v==sel?" selected":"")+'>'+esc(n)+'</option>'}
+function rCar(){var box=document.getElementById("bnadm");if(!box||!isAdm())return;
+ var h='<h3>Capas grandes do carrossel</h3>';
+ for(var k=0;k<5;k++){var t=alvo(k),im=cfg(k).img||(k==0?(HID.b&&HID.b.img)||BNDEF:"");
+  h+='<div class="cadm"><b>Capa '+(k+1)+'</b>'+(im?'<img src="'+esc(im)+'" alt="Capa '+(k+1)+'">':'<p>Sem foto própria</p>')
+  +'<label class="bnb">Trocar foto<input type="file" accept="image/*" data-cf="'+k+'" hidden></label>'+(cfg(k).img?'<button type="button" class="mini" data-cx="'+k+'">Remover foto</button>':'')
+  +'<label>CD que abre ao tocar<select data-ct="'+k+'">'+opc("","Escolha um CD",t)
+  +COV.filter(function(x){return alive(x[4])}).map(function(x){return opc("cd:"+pkey(x[4]),x[1]+" – "+x[2],t)}).join("")+'</select></label></div>'}
+ box.innerHTML=h}
+function grava(k,c,v){if(!isAdm())return;var o=HID.car=HID.car||{};o[k]=o[k]||{};o[k][c]=v;
+ if(k==0&&HID.b){if(c=="t")delete HID.b.cd;else delete HID.b.img}
+ ssv();monta();toast("Capa "+(+k+1)+" salva")}
+document.addEventListener("change",function(e){var d=e.target.dataset||{};
+ if(d.ct!=null)return grava(d.ct,"t",e.target.value);
+ if(d.cf==null)return;var f=e.target.files[0];e.target.value="";if(!f)return;var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){var w=Math.min(960,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);grava(d.cf,"img",c.toDataURL("image/jpeg",.8))};
+ im.onerror=function(){toast("Não foi possível abrir essa imagem")};im.src=u});
+document.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("#bnabre");if(!bt)return;var bx=document.getElementById("bnadm");bx.hidden=!bx.hidden;bt.setAttribute("aria-expanded",!bx.hidden);bt.textContent=bx.hidden?"Capas grandes":"Fechar capas grandes";if(!bx.hidden)rCar()});
+document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-cx]");if(x)grava(x.dataset.cx,"img","")});
+tr.addEventListener("scroll",marca,{passive:true});
+["pointerdown","touchstart","wheel"].forEach(function(ev){tr.addEventListener(ev,function(){parou=Date.now()},{passive:true})});
+/* tocar: a capa grande toca o CD escolhido pelo administrador; as outras, a sua música */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#ctrack>button");if(!b)return;e.stopPropagation();e.preventDefault();
+  var k=b.dataset.k||0,q=fila(alvo(k));if(q.length){tocar(q[0],q,true);return}
+ var i=b.dataset.toca;if(i==null)i=escolhe(5)[4];
+ if(i!=null)tocar(+i,null,true)},true);
+var base=rFeat;rFeat=function(){base.apply(this,arguments);setTimeout(monta,0)};
+addEventListener("load",function(){setTimeout(monta,500)});setTimeout(monta,0);
+/* passa sozinho a cada 4 segundos; espera um pouco se a pessoa arrastar */
+var calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+setInterval(function(){
+ if(document.hidden||!tr.clientWidth||Date.now()-parou<5000||document.getElementById("np").classList.contains("open"))return;
+ var p=tr.clientWidth+10,n=(Math.round(tr.scrollLeft/p)+1)%tr.children.length;tr.scrollTo({left:n*p,behavior:calmo?"auto":"smooth"})},4000);
+})();
+</script>
 </body>
 </html>
