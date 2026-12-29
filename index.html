@@ -2022,9 +2022,10 @@ async function capaArquivo(o,campo){var d=o&&o[campo];if(typeof d!="string"||d.i
  var nome="cv"+hsh(d)+"-"+d.length,r=await fetch("/api/media/"+nome,{method:"PUT",credentials:"same-origin",headers:{"x-bpm":"1","content-type":tipo},body:new Blob([a],{type:tipo})});
  if(!r.ok)throw new Error("Erro "+r.status);o[campo]="/api/media/"+nome}
 async function capasParaArquivos(h){var e=h&&h.e||{},k;if(h&&h.b)await capaArquivo(h.b,"img");for(k in h&&h.car||{})await capaArquivo(h.car[k],"img");for(k in e.c||{})await capaArquivo(e.c[k],"c");for(k in e.m||{})await capaArquivo(e.m[k],"c")}
+function ssCapa(){try{return !!localStorage.getItem("bpm_capapend")}catch(e){return false}}
 async function flushPush(){pushing=true;
  try{for(var k in PQ){var v=PQ[k];delete PQ[k];var sp=SY[k];
-  if(sp.doc){if(sess()&&isAdm()){try{if(sp.doc=="hid"){await capasParaArquivos(v);guarda(k,v)}await api("/docs",{body:{key:sp.doc,data:v}})}catch(e){console.warn("doc:",e.message);toast("Não salvou no servidor: "+e.message+". Envie a capa de novo.",8000)}}continue}
+  if(sp.doc){if(sess()&&isAdm()){try{if(sp.doc=="hid"){await capasParaArquivos(v);guarda(k,v)}await api("/docs",{body:{key:sp.doc,data:v}});if(sp.doc=="hid"&&ssCapa()){localStorage.removeItem("bpm_capapend");toast("Capas salvas no servidor ✓",5000)}}catch(e){console.warn("doc:",e.message);toast("Não salvou no servidor: "+e.message+". Envie a capa de novo.",8000)}}continue}
   var cur=rowMap(k,v),old=BASE[k]||{},ups=[],dels=[],id;
   for(id in cur){var o=old[id];if((!o||canon(o.data)!==canon(cur[id].data))&&canPush(cur[id]))ups.push(cur[id])}
   if(sp.del)for(id in old){if(!cur[id]&&sess()&&(isAdm()||(old[id].data&&old[id].data.u&&old[id].data.u==me)))dels.push(old[id])}
@@ -2108,7 +2109,7 @@ async function pull(){if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;
   if(Object.keys(PQ).length||pushing){SYNC.busy=false;ping();return}
   var cat=false,live=false,novos={},cheio=false;
   Object.keys(SY).forEach(function(k){var sp=SY[k],nv,lv;
-   if(sp.doc){nv=D[sp.doc]!==undefined?D[sp.doc]:sp.def();lv=ld(k,sp.def());if(canon(nv)!==canon(lv)){novos[k]=nv;if(!guarda(k,nv))cheio=true;cat=true}return}
+   if(sp.doc){if(sp.doc=="hid"&&ssCapa()&&sess()&&isAdm()){qpush(k,HID);return}nv=D[sp.doc]!==undefined?D[sp.doc]:sp.def();lv=ld(k,sp.def());if(canon(nv)!==canon(lv)){novos[k]=nv;if(!guarda(k,nv))cheio=true;cat=true}return}
    nv=sp.from(R);
    if(sp.live){if(canon(nv)!==canon(sp.get())){sp.set(nv);try{LS.setItem(k,JSON.stringify(nv))}catch(e){}BASE[k]=rowMap(k,nv);live=true}}
    else{lv=ld(k,[]);if(canon(nv)!==canon(lv)){novos[k]=nv;if(!guarda(k,nv))cheio=true;cat=true}}});
@@ -4018,7 +4019,8 @@ function rCar(){var box=document.getElementById("bnadm");if(!box||!isAdm())retur
  box.innerHTML=h}
 function grava(k,c,v){if(!isAdm())return;var o=HID.car=HID.car||{};o[k]=o[k]||{};o[k][c]=v;
  if(k==0&&HID.b){if(c=="t")delete HID.b.cd;else delete HID.b.img}
- ssv();monta();toast("Capa "+(+k+1)+" salva")}
+ var on=typeof sess=="function"&&sess();if(on)try{localStorage.setItem("bpm_capapend","1")}catch(e){}ssv();monta();
+ if(on)toast("Enviando a capa "+(+k+1)+"… espere o aviso de salvo");else toast("NÃO salvou para o site: entre na conta de administrador no site publicado",9000)}
 document.addEventListener("change",function(e){var d=e.target.dataset||{};
  if(d.ct!=null)return grava(d.ct,"t",e.target.value);
  if(d.cf==null)return;var f=e.target.files[0];e.target.value="";if(!f)return;var u=URL.createObjectURL(f),im=new Image();
